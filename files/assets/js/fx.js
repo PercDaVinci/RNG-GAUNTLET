@@ -25,6 +25,7 @@
   var FX = (window.FX = { ok: !!G, lottie: !!LT, version: '1.0' });
   var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   FX.reducedMotion = RM;
+  if (window.matchMedia) { try { matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function (e) { RM = e.matches; FX.reducedMotion = RM; }); } catch (e) {} }
 
   /* private RNG (mulberry32) - never touches Math.random */
   var seed = (Date.now() ^ ((performance.now() * 1000) | 0)) >>> 0;
@@ -45,6 +46,7 @@
     '.lt{display:inline-block;vertical-align:middle;line-height:1;position:relative}',
     '.lt>div{width:100%;height:100%}.lt svg{display:block}',
     '.fxr h1,.fxr .rvc{animation:none!important}',
+    '.fxr{background:radial-gradient(circle,#000e,#000f)!important;backdrop-filter:blur(3px)}.fxr h1,.fxr>.btn{position:relative;z-index:3}.fxr .stage{z-index:2}',
     '.fxr .stage{position:relative;width:260px;height:340px;perspective:1100px}',
     '.fxr .flip{position:absolute;inset:0;transform-style:preserve-3d}',
     '.fxr .rvc,.fxr .bk{backface-visibility:hidden;-webkit-backface-visibility:hidden}',
@@ -58,7 +60,7 @@
     '.fxr .pk3.t{clip-path:inset(0 0 50% 0)}.fxr .pk3.b{clip-path:inset(50% 0 0 0)}',
     '.fxr .rays{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px 0 0 -450px;pointer-events:none;border-radius:50%;opacity:0;',
     'background:repeating-conic-gradient(from 0deg,var(--rc) 0 6deg,transparent 6deg 18deg);',
-    '-webkit-mask:radial-gradient(circle,#000 0,transparent 62%);mask:radial-gradient(circle,#000 0,transparent 62%)}',
+    '-webkit-mask:radial-gradient(circle,#000 0,transparent 52%);mask:radial-gradient(circle,#000 0,transparent 52%)}',
     '.fxr .dot{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--rc);box-shadow:0 0 10px var(--rc);pointer-events:none}',
     '.fxflash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40}',
     '.fxring{position:fixed;border:3px solid var(--rc,#fff);border-radius:50%;pointer-events:none;z-index:25;box-shadow:0 0 18px var(--rc,#fff)}',
@@ -112,6 +114,7 @@
           rec.anim = LT.loadAnimation({ container: box, renderer: 'svg', loop: loop, autoplay: !RM, animationData: data,
             rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } });
           if (RM) rec.anim.goToAndStop(loop ? 10 : 9999, true);
+          else if (name === 'check-pop') rec.anim.goToAndPlay(5, true);   // skip the bare first frames
           el.__fb = null;
           rec.ready = true;
           var host = box.parentNode;
@@ -137,16 +140,18 @@
     if (!LT || RM) return;
     load(name).then(function (data) {
       var el = document.createElement('div');
-      el.className = 'fxov';
+      el.className = 'fxov' + (o.parent ? ' in' : '');
       var w = o.w || 160, h = o.h || w;
       el.style.cssText = 'left:' + ((o.x || 0) - w / 2) + 'px;top:' + ((o.y || 0) - h / 2) + 'px;width:' + w + 'px;height:' + h + 'px';
-      if (o.full) el.style.cssText = 'left:0;top:0;width:100%;height:100%';
-      document.body.appendChild(el);
+      if (o.full) el.style.cssText = 'left:0;top:0;width:100%;height:60%;opacity:.85';       // confetti: top 60% of screen, not stretched
+      if (o.parent) { el.style.cssText = 'position:absolute;left:50%;top:50%;margin:' + (-h / 2) + 'px 0 0 ' + (-w / 2) + 'px;width:' + w + 'px;height:' + h + 'px;z-index:0'; o.parent.insertBefore(el, o.parent.firstChild); }
+      else document.body.appendChild(el);
       var a = LT.loadAnimation({ container: el, renderer: 'svg', loop: !!o.loop, autoplay: true, animationData: data,
-        rendererSettings: { preserveAspectRatio: o.full ? 'xMidYMid slice' : 'xMidYMid meet' } });
+        rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } });
       var end = function () { try { a.destroy(); } catch (e) {} el.remove(); };
       if (!o.loop) a.addEventListener('complete', end);
       el.__kill = end;
+      if (o.full && G) G.to(el, { opacity: 0, delay: 1.5, duration: .6, onComplete: end });
       if (o.keepRef) o.keepRef(el);
     }).catch(function () {});
   };
@@ -182,7 +187,9 @@
       if (c.classList.contains('lk')) return;
       var m = /\br(\d)\b/.exec(c.className), rr = m ? +m[1] : 0, P = SLAM[rr];
       maxr = Math.max(maxr, rr);
-      G.from(c, { y: P[0], rotation: P[1], scale: P[2], opacity: 0, duration: P[3], ease: P[4], clearProps: 'transform,opacity' });
+      var small = innerWidth < 500, Y = small ? Math.max(P[0], -150) : P[0], Sc = small ? Math.min(P[2], 1.25) : P[2];
+      c.style.zIndex = 5 + rr;
+      G.from(c, { y: Y, rotation: P[1], scale: Sc, opacity: 0, duration: P[3], ease: P[4], clearProps: 'transform,opacity,zIndex' });
       if (rr >= 3) {
         G.delayedCall(P[3] * .7, function () { ring(c, rr); });
       }
@@ -233,19 +240,20 @@
     tl.fromTo([top, bot], { y: -520, rotation: -8 }, { y: 0, rotation: 0, duration: .55, ease: 'bounce.out' })
       .to([top, bot], { x: '+=10', yoyo: true, repeat: 5, duration: .05, ease: 'none' }, '+=.05')
       .to([top, bot], { scale: 1.08, duration: .25, ease: 'power2.in' })
-      .to(flash, { opacity: .85, duration: .08 }, '>-0.02')
-      .set([top, bot], { opacity: 0 })
+      .to(top, { y: -40, rotation: -5, duration: .22, ease: 'power2.out' })
+      .to(bot, { y: 40, rotation: 5, duration: .22, ease: 'power2.out' }, '<')
+      .to(flash, { opacity: .6, duration: .1 }, '>-0.05')
+      .to([top, bot], { opacity: 0, y: function (i) { return i ? 200 : -200; }, duration: .35, ease: 'power2.in' }, '<')
       .to(flash, { opacity: 0, duration: .35 })
       .set(flip, { opacity: 1 }, '<')
-      .to(rays, { opacity: .55, duration: .4 }, '<')
+      .to(rays, { opacity: .32, duration: .4 }, '<')
       .to(rays, { rotation: 120, duration: 4, ease: 'none' }, '<')
       .to(flip, { rotationY: 0, scale: 1, duration: .9, ease: 'back.out(1.5)' }, '<.05')
       .call(function () { burst(stage, rr); }, null, '<.45')
       .fromTo(h1, { opacity: 0, scale: .3, letterSpacing: '30px' }, { opacity: 1, scale: 1, letterSpacing: '4px', duration: .6, ease: 'back.out(2)' }, '<.2')
       .to(btn, { opacity: 1, duration: .4 }, '>-0.1');
     // reveal the two halves flying off while the flash is up
-    tl.to(top, { y: -160, rotation: -14, duration: .5, ease: 'power2.out' }, 1.1)
-      .to(bot, { y: 160, rotation: 14, duration: .5, ease: 'power2.out' }, 1.1);
+
     rv.addEventListener('click', function (e) { if (e.target.closest('.btn')) return; tl.progress(1); }, { once: true });
   }
   function burst(stage, rr) {
@@ -256,8 +264,8 @@
       G.fromTo(d, { x: 0, y: 0, scale: 1.2, opacity: 1 }, { x: Math.cos(a) * r, y: Math.sin(a) * r, scale: 0, opacity: 0, duration: .8 + rnd() * .6, ease: 'power3.out', onComplete: function () { this.targets()[0].remove(); } });
     }
     var b = stage.getBoundingClientRect();
-    FX.play('sparkle-burst', { x: b.left + b.width / 2, y: b.top + b.height / 2, w: 360 });
-    if (rr >= 6) FX.play('glow-pulse', { x: b.left + b.width / 2, y: b.top + b.height / 2, w: 520, loop: false });
+    FX.play('sparkle-burst', { parent: stage, w: 340 });
+    if (rr >= 6) FX.play('glow-pulse', { parent: stage, w: 520, loop: false });
   }
   function tilt(stage, flip) {
     if (!document.body.contains(stage)) return;
