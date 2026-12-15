@@ -250,3 +250,10 @@ body{background:radial-gradient(1200px 600px at 15% -10%,#0f2a4a55,transparent 6
 }
 /* eliminated screen: trim padding so it fits one screen at 768px tall */
 .elim{padding:14px 12px 14px!important}.elim h1{margin:2px 0 8px!important}.elgh{margin:8px 0 5px!important}.elact{margin-top:10px!important}
+
+/* ---------- perk tiers (spoils offer + equipped perks) and Lab lock note ---------- */
+.perk{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc,#a855f7) 60%,transparent)!important}
+.perk .pkt{font:800 9px/1 var(--fd);font-style:normal;letter-spacing:.16em;color:var(--rc,#a855f7);text-transform:uppercase}
+.btn.pks{border-color:#22c55e!important;color:#86efac!important}
+.lblk{color:#fbbf24!important}.lbok{color:#86efac!important}
+
