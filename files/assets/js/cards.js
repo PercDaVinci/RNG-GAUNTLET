@@ -181,7 +181,30 @@
       '<div class="cv-plate">' + (o.slot ? '<span class="sl">' + o.slot + '</span>' : '') +
       '<span class="fn">' + (fn || '&nbsp;') + (era ? ' <u>' + era + '</u>' : '') + '</span><b class="ln" style="--lf:' + lnFs + '">' + ln + '</b>' +
       (o.archetype ? '<span class="ar">' + o.archetype + '</span>' : '') + (o.desc ? '<span class="dsc">' + o.desc + '</span>' : '') +
-      (o.chips ? '<div class="chips">' + o.chips + '</div>' : '') + '<span class="tier">' + TIERN[rr] + '</span></div></div>';
+      (o.chips ? '<div class="chips">' + o.chips + '</div>' : '') + '<span class="tier">' + TIERN[rr] + '</span></div>' + info(p, rr, o) + '</div>';
+  };
+  var ALB = ['REB', 'DRIVE', '3PT', 'FINISH', 'CLUTCH', 'DEFENSE', 'PLAYMAKE', 'SPEED'];
+  function info(p, rr, o) {
+    if (!p.pos || p.pos === '?' || !window.pAt) return '';
+    var a = null; try { a = pAt(p).a; } catch (e) {}
+    var hide = o.ovr == null, td = window.tendOf ? tendOf(p) : [], TD = window.TEND || {};
+    var bars = a ? ALB.map(function (l, k) { var v = a[k], w = Math.min(100, Math.max(4, (v - 40) / 85 * 100)), c = v >= 95 ? '#a78bfa' : v >= 85 ? '#4ade80' : v >= 75 ? '#facc15' : v >= 65 ? '#fb923c' : '#f87171';
+      return '<div class="cvi-b"><span>' + l + '</span><i><b style="width:' + (hide ? 0 : w) + '%;background:' + c + '"></b></i><em>' + (hide ? '??' : v) + '</em></div>'; }).join('') : '';
+    var pm = '';
+    if (a) { var ix = a.map(function (v, k) { return [v, k]; }).sort(function (x, y) { return y[0] - x[0]; });
+      pm = ix.slice(0, 2).map(function (x) { return '<span class="g">+' + ALB[x[1]] + '</span>'; }).join('') + ix.slice(-2).reverse().map(function (x) { return '<span class="b">−' + ALB[x[1]] + '</span>'; }).join(''); }
+    var tds = td.map(function (k) { var t = TD[k]; return t ? '<div class="cvi-t ' + t[3] + '"><span>' + t[0] + '</span><div><b>' + t[1] + '</b><small>' + t[2] + '</small></div></div>' : ''; }).join('');
+    return '<div class="cv-info"><div class="cvi-h"><b>' + (hide ? '??' : (o.ovr)) + '</b><div><strong>' + p.n.replace(/\s*\(.*\)$/, '') + '</strong><small>' + p.pos + (o.archetype ? ' · ' + o.archetype : '') + '</small></div></div>' +
+      '<div class="cvi-bs">' + bars + '</div>' + (pm && !hide ? '<div class="cvi-pm">' + pm + '</div>' : '') + '<div class="cvi-ts">' + tds + '</div></div>' +
+      '<button class="cv-ib" title="Stats" onclick="event.stopPropagation();CV.peek(this)">i</button>';
+  }
+  CV.peek = function (btn) {
+    var c = btn.closest('.c.cv'); if (!c) return;
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches && c.getBoundingClientRect().width >= 170) { c.classList.toggle('cvi-on'); return; }
+    var ov = document.createElement('div'); ov.className = 'cvpk'; var cl = c.cloneNode(true); cl.classList.add('cvi-on', 'cvpkc'); cl.removeAttribute('onclick'); cl.classList.remove('pk', 'lk');
+    var x = cl.querySelector('.cv-ib'); if (x) x.remove();
+    ov.appendChild(cl); var bt = document.createElement('button'); bt.className = 'cvpkx'; bt.textContent = '✕'; ov.appendChild(bt);
+    ov.onclick = function () { ov.remove(); }; document.body.appendChild(ov);
   };
   /* pointer-driven foil + art parallax on any card (fine pointers only) */
   (function () {
