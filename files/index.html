@@ -807,7 +807,7 @@ function histH(){const h=lsGet(HK)||[],best=h.slice().sort((a,b)=>runScore(b)-ru
 return`<div class='hs'><div class='hsh'><h2>🏆 RUN HISTORY</h2><p>Every run you finish lands here, with the squad you built and how far it got.</p></div>
 ${h.length?`<div class='hsg'><div><b>${h.length}</b><small>RUNS</small></div><div><b>${champs}</b><small>CHAMPIONSHIPS</small></div><div><b>${mx}${mx>=8?'+':''}</b><small>BEST FIGHTS WON</small></div></div>
 ${h.map((r,i)=>{const open=HX===i,isB=r==best,gmx=GM[r.gm]||{ic:'🏀',n:''},ch=r.kind=='CHAMPION';return`<div class='hsr${isB?' best':''}${ch?' champ':''}'><div class='hsm' onclick='HX=HX===${i}?null:${i};render()'><span class='hsi'>${ch?'🏆':r.endless?'♾️':'💀'}</span><div><b>${r.tn}${isB?' <em>BEST RUN</em>':''}</b><small>${gmx.ic} ${gmx.n} · ${new Date(r.t).toLocaleDateString()}</small><div class='hsp'>${Array.from({length:8},(_,k)=>`<i class='${k<Math.min(8,r.stage)?'w':k==r.stage&&!ch&&!r.endless?'x':''}'></i>`).join('')}</div></div><div class='hsx'><b>${ch?'CHAMP':r.endless?'ENDLESS '+r.stage:'FIGHT '+Math.min(8,r.stage+1)}</b><small>${ch?'cleared all 8':r.by?'lost to '+r.by:''}</small><small>⚡ ${r.pw}</small></div></div>${open?`<div class='hsq'>${r.coach?`<span style='--rc:#f97316;grid-column:1/-1'><b>🎓</b>Coach ${r.coach}</span>`:''}${r.squad.map(p=>{const rr=rar(p.o);return`<span style='--rc:${R[rr][5]}'><b>${p.o}</b>${p.n.replace(/ \(.*\)/,'')}<small>${p.pos} · ${AN[p.a]||''}</small></span>`}).join('')}</div>`:''}</div>`}).join('')}`:`<div class='hsn'>No finished runs yet.<br>Beat the Gauntlet or get eliminated and it shows up here.</div>`}
-${h.length?`<button class='btn s' onclick='if(confirm("Clear all run history?")){lsDel(HK);HX=null;render()}'>🗑 CLEAR HISTORY</button>`:''}</div>`}
+${h.length?`<button class='btn s' onclick='if(tap2("ch","Tap CLEAR HISTORY again to erase every run")){lsDel(HK);HX=null;render()}'>🗑 CLEAR HISTORY</button>`:''}</div>`}
 let MENU=true;
 function mmGo(k){MENU=false;S.tab=k=='g'?'draft':k=='l'?'lab':'col';if(k=='l'&&!L)labReset();sfx('win');render();window.scrollTo(0,0)}
 function menuH(){const run=S&&S.ph&&S.ph!='front'&&S.sl&&S.sl.some(Boolean),sv=!run&&runMeta(),hl=(lsGet(HK)||[]).length,nw=window.CV&&CV.newCount?CV.newCount():0;
@@ -866,7 +866,7 @@ function fin(){const s=S.ser,c=s.cur;s.cur=null;c.box.p.forEach(q=>{const l=S.ls
 if(s.w==4||s.l==4){s.done=true;S.deed=0;render();S.tm=setTimeout(endSeries,1500);return}
 render();S.tm=setTimeout(game,1100/s.spd)}
 function skip(){const s=S.ser;if(!s||s.done)return;clearTimeout(S.tm);S.dec=null;if(!s.cur)game();clearTimeout(S.tm);finishCur(s.cur);s.cur.q=4;fin()}
-function skipSeries(){const s=S.ser;if(!s||s.done)return;if(!confirm('Sim the rest of this series?'))return;clearTimeout(S.tm);S.dec=null;while(!s.done){if(!s.cur)game();clearTimeout(S.tm);finishCur(s.cur);s.cur.q=4;fin();clearTimeout(S.tm)}S.tm=setTimeout(endSeries,300)}
+function skipSeries(){const s=S.ser;if(!s||s.done)return;if(!tap2('ss','Tap ⏩ SERIES again to sim the rest of this series'))return;clearTimeout(S.tm);S.dec=null;while(!s.done){if(!s.cur)game();clearTimeout(S.tm);finishCur(s.cur);s.cur.q=4;fin();clearTimeout(S.tm)}S.tm=setTimeout(endSeries,300)}
 function setSpd(n){if(S.ser){S.ser.spd=n;render()}}
 function ctlH(s){return`<div class='ctl'><div class='ctls'>${[1,2,4,8].map(n=>`<button class='${s.spd==n?'on':''}' onclick='setSpd(${n})'>${n}×</button>`).join('')}</div><button class='ctlk' onclick='skip()' ${s.done?'disabled':''}>⏭ SKIP GAME</button><button class='ctlp ${S.pop===false?'':'on'}' onclick='S.pop=S.pop===false;render()' title='In-game decision popups'>🎮 ${S.pop===false?'OFF':'ON'}</button><button class='ctlq' onclick='skipSeries()' ${s.done?'disabled':''} title='Sim the rest of the series'>⏩ SERIES</button></div>`}
 
@@ -1182,6 +1182,8 @@ const __r0=render;render=function(){const r=__r0.apply(this,arguments);try{pkPos
 // ===== PERF: live shot chart. Glyphs finish animating within ~3s; settled ones are drawn once into a static layer, only fresh ones are redrawn each frame =====
 const LVE={};function lvEl(id){let e=LVE[id];if(!e||!e.isConnected)e=LVE[id]=document.getElementById(id);return e}
 function dgDraw(dg,lv,now,GL){const ST=3000;if(!dg.__st||dg.__lv!==lv){dg.innerHTML='<g></g><g></g>';dg.__st=dg.firstChild;dg.__live=dg.lastChild;dg.__lv=lv;dg.__n=0}let i=dg.__n,h='';while(i<lv.length&&now-lv[i].at>ST){if(!lv[i].ft)h+=GL(lv[i]);i++}if(h)dg.__st.insertAdjacentHTML('beforeend',h);dg.__n=i;h='';for(let j=i;j<lv.length;j++)if(!lv[j].ft)h+=GL(lv[j]);dg.__live.innerHTML=h}
+// confirm() is blocked inside the claude.ai artifact frame: ask for a second tap instead
+let TAP2=null;function tap2(k,m){const t=Date.now();if(TAP2&&TAP2.k==k&&t-TAP2.t<4000){TAP2=null;return true}TAP2={k,t};msg(m);return false}
 let GLBEL=null;function glbPost(){const slot=document.querySelector('.mapstage>svg[data-gs]');if(!slot)return;if(!GLBEL){const t=document.createElement('template');t.innerHTML=globeSVG();GLBEL=t.content.firstElementChild}slot.replaceWith(GLBEL)}
 reset();labReset();render();
 </script></body></html>
