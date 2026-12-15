@@ -123,3 +123,130 @@ body{background:radial-gradient(1200px 600px at 15% -10%,#0f2a4a55,transparent 6
  .lvw .lv>.sb{transform:scale(.82);transform-origin:top center;margin-bottom:-14px}
  .vsb{padding:8px 10px!important}.vs-t b{font-size:18px!important}.vs-c small{display:none}
 }
+
+/* =====================================================================
+   HEX UI part 2: the older screens (start menu, front office, name,
+   spoils/won, insurance, eliminated, champion, Prospect Lab, run history,
+   box-score modal). Selector-only restyle: no markup changes.
+   Chamfer sizes: L=14px panels, M=10px tiles/buttons, S=6px chips.
+   ===================================================================== */
+/* --- shared chamfers --- */
+.mmc,.gmc,.wbanner,.elim,.lb3h,.lb3e,.lb3bay,.hsr,.hsn,.mo>div.wide,.ls,.pcw,.rl,.offer,#app>.panel,.wbanner~.panel{
+  border-radius:0!important;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.gb,.elgc,.elv,.nd3,.rlt,.hsg>div,.elg>div,.elsq>div,.hsq>span,.lb3spin,.spb,
+.mm .btn,.fo .btn,.elim .btn,.hs .btn,.sp .btn,.lb3 .btn,.mo>div.wide .btn,#app>.panel .btn,#tn{
+  border-radius:0!important;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.hud .pill,.spn,.dl,.mm em,.elgc .gb,.hsr em{
+  border-radius:0!important;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+
+/* --- panel recipe: dark fill + 1px neon edge (inset so the clip keeps it) --- */
+#app>.panel,.wbanner~.panel,.hsr,.lb3h,.mo>div.wide,.ls,.pcw{
+  border:0!important;background:linear-gradient(180deg,var(--hx-pn),var(--hx-pn2))!important;
+  box-shadow:inset 0 0 0 1px #2de2e644,inset 0 2px 0 #2de2e6aa!important}
+#app>.panel h3,.wbanner~.panel>b{font:900 16px var(--fd);letter-spacing:.18em;text-transform:uppercase;color:#a5f3fc}
+
+/* --- HUD pills on won / shop / champ / insurance --- */
+.hud .pill{border:0!important;background:#0b1630!important;box-shadow:inset 0 0 0 1px #2de2e644;color:#cfe8ff;
+  font:800 12px var(--fd)!important;letter-spacing:.12em;text-transform:uppercase;padding:6px 12px!important}
+
+/* --- buttons inside the old screens: primary = cyan, .s = outlined --- */
+.mm .btn,.fo .btn,.elim .btn,.hs .btn,.sp .btn,.lb3 .btn,#app>.panel .btn,.mo>div.wide .btn{
+  border:0!important;background:linear-gradient(180deg,#2de2e6,#0e9fb0)!important;color:#03141a!important;
+  font:900 14px var(--fd)!important;letter-spacing:.16em!important;text-transform:uppercase;padding:10px 16px!important;
+  box-shadow:0 0 18px -6px #2de2e6!important;text-shadow:none!important}
+.mm .btn.s,.fo .btn.s,.elim .btn.s,.hs .btn.s,.sp .btn.s,.lb3 .btn.s,#app>.panel .btn.s,.mo>div.wide .btn.s{
+  background:#0b1630!important;color:#7dd3fc!important;box-shadow:inset 0 0 0 1px #2de2e655!important;font-size:12px!important;padding:8px 12px!important}
+.mm .btn.s::after,.fo .btn.s::after,.elim .btn.s::after,.hs .btn.s::after,.sp .btn.s::after,.lb3 .btn.s::after,.mo>div.wide .btn.s::after{display:none}
+.mo>div.wide .btn.s.on{background:var(--hx-cy)!important;color:#03141a!important}
+.mm .btn:hover,.fo .btn:hover,.elim .btn:hover,.hs .btn:hover,.sp .btn:hover,.lb3 .btn:hover,#app>.panel .btn:hover,.mo>div.wide .btn:hover{filter:brightness(1.2)}
+
+/* --- START MENU --- */
+.mmc{border:0!important;background:linear-gradient(135deg,color-mix(in srgb,var(--mc,#2de2e6) 16%,#0a1426),#070e1c 70%)!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mc,#2de2e6) 55%,transparent),inset 4px 0 0 var(--mc,#2de2e6)!important}
+.mmc.m1{--mc:#f59e0b}.mmc.m2{--mc:#a855f7}.mmc.m3{--mc:#2de2e6}.mmc.m4{--mc:#22c55e}.mmc.m5{--mc:#ff3ea5}
+.mmc b{font:900 20px var(--fd)!important;letter-spacing:.12em;text-transform:uppercase;color:#fff}
+.mmc .ic{display:grid;place-items:center;width:46px;height:52px;flex:none;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+  background:color-mix(in srgb,var(--mc,#2de2e6) 26%,#0b1426);border-radius:0!important}
+.mm em{border:0!important;background:color-mix(in srgb,var(--mc,#2de2e6) 20%,#0b1426)!important;color:var(--mc,#7dd3fc)!important;
+  box-shadow:none!important;font:800 10px var(--fd)!important;letter-spacing:.18em!important;padding:3px 10px!important}
+.mmt small{font:800 12px var(--fd);letter-spacing:.34em;color:var(--hx-cy)}
+.mmt h1{font-family:var(--fd)!important;letter-spacing:.04em;text-transform:uppercase}
+
+/* --- FRONT OFFICE (GM pick) + NAME --- */
+.fo h2{font:900 clamp(26px,4vw,38px)/1 var(--fd)!important;letter-spacing:.14em;text-transform:uppercase;text-align:center;
+  background:linear-gradient(90deg,#fff,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gmc{border:0!important;background:linear-gradient(135deg,color-mix(in srgb,var(--gc) 14%,#0a1426),#070e1c 70%)!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gc) 50%,transparent),inset 5px 0 0 var(--gc)!important;transition:filter .15s,transform .1s}
+.gmc:hover{filter:brightness(1.2);transform:translateY(-2px)}
+.gmc b{font:900 18px var(--fd)!important;letter-spacing:.1em;text-transform:uppercase}
+.gmc .gi{display:grid;place-items:center;width:50px;height:56px;flex:none;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+  background:color-mix(in srgb,var(--gc) 24%,#0b1426);font-size:28px!important}
+.dl{font:900 10px var(--fd)!important;letter-spacing:.14em;padding:2px 9px!important}
+#tn{border:0!important;background:#0b1630!important;box-shadow:inset 0 0 0 1px #2de2e6aa,0 0 24px -8px #2de2e6;
+  font:800 24px var(--fd)!important;letter-spacing:.1em;text-transform:uppercase;color:#fff!important}
+#tn:focus{outline:0;box-shadow:inset 0 0 0 2px var(--hx-cy),0 0 30px -6px #2de2e6}
+
+/* --- WON + SPOILS --- */
+.wbanner{background:linear-gradient(90deg,#0f3b2a,#0a1426 60%)!important;box-shadow:inset 0 0 0 1px #22c55e88,inset 5px 0 0 #22c55e}
+.wbanner h2{font:900 30px var(--fd)!important;letter-spacing:.16em!important;text-transform:uppercase}
+.wbanner span{font:900 32px var(--fd)!important;color:#fde047!important;text-shadow:0 0 14px #facc1588}
+.gb{border:0!important;background:linear-gradient(180deg,#0f2a1f,#0a1426)!important;box-shadow:inset 0 0 0 1px #22c55e88,inset 0 3px 0 #22c55e!important;font-family:var(--fd)}
+.gb.l{background:linear-gradient(180deg,#2a0f1a,#0a1426)!important;box-shadow:inset 0 0 0 1px #f43f5e88,inset 0 3px 0 #f43f5e!important}
+.gb b{font:800 12px var(--fd);letter-spacing:.16em;color:#94a3b8}.gb i{font-family:var(--fd)!important}.gb span{font:900 18px var(--fd)}
+.sph h3{font:900 18px var(--fd);letter-spacing:.2em;text-transform:uppercase;color:#e2e8f0;margin:0}
+.spn{background:linear-gradient(180deg,#fde047,#f59e0b)!important;font-family:var(--fd)!important}
+.rl{border:0!important;box-shadow:inset 0 0 0 1px #f59e0baa,inset 0 0 40px #000c!important}
+.rlt{border:0!important;box-shadow:inset 0 0 0 2px var(--rc)}
+.rlt b,.rlt small,.rlt em{font-family:var(--fd)!important;letter-spacing:.05em}
+.spb{box-shadow:0 0 22px -6px #f59e0b!important;font-family:var(--fd)!important;letter-spacing:.22em!important}
+.offer{border:0!important;background:#120a24!important;box-shadow:inset 0 0 0 1px #a855f7}
+
+/* --- ELIMINATED --- */
+.elim{border:0!important;box-shadow:inset 0 0 0 1px #f43f5e88,inset 0 3px 0 #f43f5e!important}
+.elim h1{font-family:var(--fd)!important;letter-spacing:.08em!important}
+.elk,.elgh{font-family:var(--fd)!important;font-weight:800}
+.elv{border:0!important;background:#1a070cee!important;box-shadow:inset 0 0 0 1px #f43f5e66}
+.elcr{border:0!important;border-radius:0!important;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+  background:radial-gradient(#3b0a12,#1f0a0d)!important;box-shadow:none!important;width:62px!important;height:70px!important}
+.elcr b{font-family:var(--fd)}
+.elv h3{font:900 20px var(--fd)!important;letter-spacing:.06em;text-transform:uppercase}
+.elg>div,.hsg>div{background:#0b1426;box-shadow:inset 0 0 0 1px #2de2e633;border:0!important;padding:8px 4px}
+.elg>div{box-shadow:inset 0 0 0 1px #f43f5e44}
+.elg b,.hsg b{font:900 24px var(--fd)!important}.elg small,.hsg small{font:800 9px var(--fd)!important;letter-spacing:.16em}
+.elgc{border:0!important;box-shadow:inset 0 0 0 1px #f43f5e55}.elgc.w{box-shadow:inset 0 0 0 1px #22c55e66}
+.elgc b{font-family:var(--fd)!important}.elgc .gb{background:#0b1630!important;box-shadow:inset 0 0 0 1px #2de2e644!important}
+
+/* --- PROSPECT LAB --- */
+.lb3h{box-shadow:inset 0 0 0 1px #8b5cf688,inset 0 2px 0 #a855f7!important}
+.lb3e{border:0!important;background:#0a1426cc!important;box-shadow:inset 0 0 0 1px #8b5cf655}
+.lb3e b{font:900 18px var(--fd);letter-spacing:.14em;text-transform:uppercase}
+.lb3spin{font:900 20px var(--fd)!important;letter-spacing:.24em!important;box-shadow:0 0 22px -6px #f59e0b!important}
+.lb3spin:active{box-shadow:0 0 12px -6px #f59e0b!important}
+.lb3bay{border:0!important;box-shadow:inset 0 0 0 1px #2de2e633}
+.nd3{border:0!important;background:linear-gradient(160deg,#13264a,#0a1426)!important;box-shadow:inset 0 0 0 1px var(--c),inset 3px 0 0 var(--c)!important}
+.nd3 small,.nd3 em{font-family:var(--fd)!important;font-weight:800;letter-spacing:.14em}
+.nd3 b{font-family:var(--fd)!important}
+
+/* --- RUN HISTORY --- */
+.hsh h2{font:900 30px var(--fd);letter-spacing:.16em;text-transform:uppercase}
+.hsr.best{box-shadow:inset 0 0 0 1px #fbbf24aa,inset 0 2px 0 #fbbf24!important}
+.hsr.champ{box-shadow:inset 0 0 0 1px #22c55eaa,inset 0 2px 0 #22c55e!important}
+.hsr b{font-family:var(--fd);letter-spacing:.06em;text-transform:uppercase}
+.hsi{display:grid;place-items:center;width:44px;height:50px;flex:none;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#13264a;font-size:24px!important}
+.hsp i{border-radius:0!important;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.hsq>span{border:0!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc) 60%,transparent),inset 3px 0 0 var(--rc)}
+.hsn{border:0!important;background:#0a1426!important;box-shadow:inset 0 0 0 1px #2de2e633;font:700 15px var(--fd);letter-spacing:.08em;text-transform:uppercase}
+
+/* --- BOX-SCORE MODAL --- */
+.mo>div.wide{padding:14px!important}
+.bh{background:var(--hx-pn)!important}
+.bh h3{font:900 22px var(--fd)!important;letter-spacing:.12em;text-transform:uppercase;color:#fff}
+.mo>div.wide h3{font-family:var(--fd);letter-spacing:.08em;text-transform:uppercase}
+
+@media(max-width:560px){
+ .mmc b{font-size:17px!important}.mmc .ic{width:38px;height:44px}
+ .wbanner h2{font-size:22px!important}.wbanner span{font-size:24px!important}
+ .gmc .gi{width:40px;height:46px;font-size:22px!important}
+}
+/* eliminated screen: trim padding so it fits one screen at 768px tall */
+.elim{padding:14px 12px 14px!important}.elim h1{margin:2px 0 8px!important}.elgh{margin:8px 0 5px!important}.elact{margin-top:10px!important}
