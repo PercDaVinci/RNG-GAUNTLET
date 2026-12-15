@@ -14,7 +14,7 @@
   function f2(n) { return (+n).toFixed(2); }
   function eob(t) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
   function eo(t) { return 1 - Math.pow(1 - t, 3); }
-  function ln(n) { return (window.lastN ? lastN(n) : String(n).split(' ').pop()); }
+  function ln(n) { return String(n).replace(/\s*\(.*\)/, '').replace(/·.*$/, '').trim().split(' ').pop(); }
   function clock(t) { var q = Math.floor(t / 720), rem = Math.max(0, 720 - (t % 720)); return (q > 3 ? 'OT' : 'Q' + (q + 1)) + ' ' + Math.floor(rem / 60) + ':' + String(Math.round(rem % 60)).padStart(2, '0'); }
 
   /* ================= audio: synthesized bass ================= */
