@@ -15,8 +15,9 @@ possession-by-possession sim. Shops, spoils, perks, an Endless mode, a Prospect 
 ## Run it
 
 ```bash
-cd files && python3 -m http.server 8802     # then open http://localhost:8802/index.html
+cd files && python -m http.server 8802     # then open http://localhost:8802/index.html
 ```
+(`.claude/launch.json` has this as the "game" preview config.)
 There is nothing to build. Edit a file and refresh the browser.
 
 ## Layout
@@ -37,7 +38,8 @@ files/assets/js/
   pack.js      window.PK: manual pack opening (tear / zip / peel), Diamond+ pulls only
 files/assets/vendor/        gsap.min.js, lottie_light.min.js (local copies)
 files/assets/animations/    Lottie JSON (check-pop, confetti, glow-pulse, loading-ball, sparkle-burst)
-tools/tests/                Playwright smoke tests (see Testing) -- not included in the artifact copy
+tools/check.js              syntax check for every inline script + assets/js; warns if the mirror is stale
+tools/calib.js              sim win-rate calibration harness
 ```
 Stylesheet order is index `<style>`, then Google Font, cards, court, shotfx, pack, **hexui**.
 `hexui.css` wins most conflicts on purpose.
@@ -48,7 +50,7 @@ Stylesheet order is index `<style>`, then Google Font, cards, court, shotfx, pac
   The top tabs use `S.tab` (`draft | lab | col | hist`). The start menu uses the global `MENU` flag.
 - **`render()`** rewrites `#app.innerHTML` from template strings on every state change. Handlers are inline `onclick="..."` strings.
 - **Override convention:** the file is layered. A later `function foo(){}` declaration silently replaces an
-  earlier one, and many old versions are still in the file (`squadOld`, `boxOld`, `__won`, ...).
+  earlier one. Dead overridden copies were removed on 2026-12-15, but layering is still how changes are added.
   **New code and overrides go near the bottom of the last `<script>`, before the final line
   `reset();labReset();render();`.** To find the live version of a function, search for the LAST occurrence (`rfind`).
 - `render` is wrapped at the tail: `const __r0=render;render=function(){... pkPost(); mxPost() ...}`
@@ -80,21 +82,22 @@ Rarity index `rr = rar(ovr)`: 0 Iron, 1 Bronze, 2 Silver, 3 Gold, 4 Diamond, 5 E
   shot chart flash grey, and a wrapper class `ct` forced it to a fixed 560px height. Grep a class name before reusing it.
 - Inserting text with Python `str.replace` on a comment marker hit an identical marker in the `<style>` block first.
   Use unique anchors and check `count()==1`.
-- After editing the script, syntax-check it: extract the last `<script>` block and run `node --check` on it.
+- After editing, run `node tools/check.js` (a syntax error blanks the whole game).
+- The game also runs as a claude.ai artifact, where `confirm/alert/prompt` are blocked. Use `tap2(key,msg)` (tap twice) instead.
+- Files have CRLF line endings (git autocrlf), so multi-line anchors need `\r?\n`.
 - Don't use `sed` with a `|` delimiter on patterns that contain `||`.
 
 ## Testing
 
-Tests are Playwright scripts that assume the server on port 8802 and a global Playwright install:
-```bash
-(cd files && python3 -m http.server 8802 &)
-cd tools/tests && NODE_PATH=$(npm root -g) node sp5.js
-```
-Most tests start with `MENU=false;render()` and click "Standard Issue". Useful ones:
-`sp5` (a full series sims), `dk` (draft keep/drop), `pk2` (12-pick draft with packs), `sq` + `sq3` (squad tabs fit),
-`sh` (shop market), `mp*` (map + scouting), `flash` (no grey court flash), `mx` (sticky modal ✕), `ig` (shop + live
-screen heights/screenshots), `drf`/`col` (draft + collection fit one screen), `art2` (card contact sheet), `glb2` (globe map).
-A healthy run prints an empty error array `[]`. Fonts.googleapis may fail offline; that's harmless.
+The old Playwright tests were not carried over. Test in the browser preview instead: start the "game" preview and drive
+the game from JS (`MENU=false; reset(); startDraft(GMO[0]); ...spin/tick/stop/pick..., nameGo(), playSeries(0,0), lockIn(),
+S.pop=false; skipSeries(); skipSeries()`). Collect `window` errors and expect `[]`. Hard-reload after CSS edits, because
+the preview caches stylesheets.
+
+## Balance knobs
+`SIMCAL` (win-rate calibration), `FATK` (fatigue: drain, bench recovery, overworked threshold 88, between-game carry),
+`SH` (shop prices, ~$35-45 per point of team power), `mkPrice`, `PKT`/`PKS` (perk tiers and sell prices).
+`pow()` power: +1 is about +5% win chance per game.
 
 ## Design rules (from the owner)
 
@@ -110,11 +113,10 @@ A healthy run prints an empty error array `[]`. Fonts.googleapis may fail offlin
 
 ## Git
 
-Active branch: `sim-accuracy` (everything is pushed). `main` holds an OLDER copy at the repo root plus `files/`.
-Don't push to `main` unless the owner asks. Commit as `-c user.name="Claude" -c user.email="noreply@anthropic.com"`.
+Work on `master` (local only, no GitHub remote yet). Don't push to `main` unless the owner asks.
+Commit as `-c user.name="Claude" -c user.email="noreply@anthropic.com"`. Sync the mirror before committing.
+The owner play-tests through the public claude.ai artifact above. Publish only when they ask.
 
-## Ideas / open follow-ups
-- Restyle the remaining old screens with the hex UI: start menu, Prospect Lab, spoils/won, eliminated, run history, box-score modal.
-- Calibrate sim win rates against the displayed win %, and check how tendencies shift average scoring.
-- The draft board's desktop width formula and the globe's `GLB` view parameters can be tuned by eye.
-- Consider splitting `index.html` into modules (state, sim, ui) now that the codebase is large.
+## Open ideas
+- Prospect Lab becomes its own game mode later (for now it is a one-use shop unlock for the Gauntlet).
+- Consider splitting `index.html` into modules (state, sim, ui).
