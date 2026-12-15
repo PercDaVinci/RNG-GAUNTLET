@@ -246,19 +246,26 @@
     var so = { rar: function (a, b) { return (!!b.e - !!a.e) || b.rr - a.rr || b.p.ovr - a.p.ovr || a.p.n.localeCompare(b.p.n); }, ovr: function (a, b) { return b.p.ovr - a.p.ovr; }, nm: function (a, b) { return a.p.n.localeCompare(b.p.n); }, nw: function (a, b) { return ((b.e && b.e.nw) | 0) - ((a.e && a.e.nw) | 0) || b.rr - a.rr; } };
     return arr.sort(so[CV.f.s] || so.rar);
   }
+  CV.pg = 0;
+  CV.set = function (k, v) { CV.f[k] = v; CV.pg = 0; render(); };
+  CV.go = function (d) { CV.pg += d; render(); };
+  function perPage() { var w = innerWidth, h = innerHeight, cols = w >= 1000 ? 7 : w >= 700 ? 5 : 3, cw = (Math.min(w, 1240) - 24 - (cols - 1) * 8) / cols, ch = cw * 1.4 + 8, rows = Math.max(1, Math.floor((h - 240) / ch)); return cols * Math.min(rows, 4); }
   CV.view = function () {
-    var m = load(), tot = P.length, own = CV.count(), items = list(), nw = CV.newCount();
-    var chip = function (v, l) { return '<button class="btn s' + (CV.f.r === v ? ' on' : '') + '" onclick="CV.set(\'r\',' + v + ')">' + l + '</button>'; };
-    var srt = function (v, l) { return '<button class="btn s' + (CV.f.s === v ? ' on' : '') + '" onclick="CV.set(\'s\',\'' + v + '\')">' + l + '</button>'; };
-    var cells = items.map(function (x) {
-      if (!x.e) return '<div class="c cv cvlock r' + x.rr + '" style="--rc:' + COL[x.rr] + '" onclick="CV.open(' + x.i + ')"><i class="cv-bg"></i><div class="cv-art">' + art(x.p, x.rr, true) + '</div><div class="cv-hex"><div class="cv-ovr q">?</div><span>OVR</span></div><div class="cv-meta"><b>' + x.p.pos + '</b><i>' + R[x.rr][1] + '</i></div><div class="cv-plate"><b class="ln">UNDISCOVERED</b><span class="ar">' + RN(x.rr) + '</span></div></div>';
-      var t = T[x.p.a], h = CV.card({ p: x.p, rr: x.rr, ovr: x.p.ovr, icon: R[x.rr][1], archetype: AN[x.p.a], cls: 'cvg', onclick: 'CV.open(' + x.i + ')' });
+    var m = load(), tot = P.length, own = CV.count(), items = list(), nw = CV.newCount(), pp = perPage(), pages = Math.max(1, Math.ceil(items.length / pp));
+    CV.pg = Math.max(0, Math.min(CV.pg, pages - 1));
+    var tab = function (v, l, c, sub) { return '<button class="cvt' + (CV.f.r === v ? ' on' : '') + '" style="--rc:' + c + '" onclick="CV.set(\'r\',' + v + ')"><b>' + l + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</button>'; };
+    var srt = function (v, l) { return '<button class="cvs' + (CV.f.s === v ? ' on' : '') + '" onclick="CV.set(\'s\',\'' + v + '\')">' + l + '</button>'; };
+    var cells = items.slice(CV.pg * pp, CV.pg * pp + pp).map(function (x) {
+      if (!x.e) return '<div class="c cv cvlock r' + x.rr + '" style="--rc:' + COL[x.rr] + '" onclick="CV.open(' + x.i + ')"><i class="cv-bg"></i><div class="cv-art">' + art(x.p, x.rr, true) + '</div><i class="cv-frame"></i><div class="cv-hex"><div class="cv-ovr q">?</div><span>OVR</span></div><div class="cv-meta"><b>' + x.p.pos + '</b></div><div class="cv-plate"><span class="fn">&nbsp;</span><b class="ln" style="--lf:9">UNDISCOVERED</b><span class="ar">' + RN(x.rr) + '</span></div></div>';
+      var h = CV.card({ p: x.p, rr: x.rr, ovr: x.p.ovr, icon: R[x.rr][1], archetype: AN[x.p.a], cls: 'cvg', onclick: 'CV.open(' + x.i + ')' });
       return x.e.nw ? h.replace('<div class="cv-plate">', '<span class="cv-new">NEW</span><div class="cv-plate">') : h;
     }).join('');
-    return '<div class="cvh"><h2>📚 COLLECTION</h2><div class="cvbar"><div class="cvb"><i style="width:' + Math.round(own / tot * 100) + '%"></i></div><b>' + own + ' / ' + tot + '</b></div>' +
-      '<div class="qf">' + chip(-1, 'ALL') + R.map(function (r, k) { var o = 0, t = 0; P.forEach(function (q) { if (rar(q.ovr) === k) { t++; if (m[q.n]) o++; } }); return chip(k, r[1] + ' ' + o + '/' + t); }).join('') + '</div>' +
-      '<div class="qf"><span class="mut" style="align-self:center">SORT</span>' + srt('rar', 'Rarity') + srt('ovr', 'OVR') + srt('nm', 'Name') + srt('nw', 'New' + (nw ? ' (' + nw + ')' : '')) + '<button class="btn s' + (CV.f.o ? ' on' : '') + '" onclick="CV.set(\'o\',' + (CV.f.o ? 0 : 1) + ')">Owned only</button></div>' +
-      '<small class="mut">Players you pull or lock are added here and kept in this browser across runs. Showing ' + items.length + '.</small></div><div class="cvgrid">' + (cells || '<div class="panel">Nothing matches this filter yet.</div>') + '</div>';
+    var rt = R.map(function (r, k) { var o = 0, t = 0; P.forEach(function (q) { if (rar(q.ovr) === k) { t++; if (m[q.n]) o++; } }); return tab(k, r[1] + ' ' + TIERN[k], COL[k], o + '/' + t); }).join('');
+    return '<div class="cvh2"><div class="cvh2t"><h2>COLLECTION</h2><div class="cvbar"><div class="cvb"><i style="width:' + Math.round(own / tot * 100) + '%"></i></div><b>' + own + '<small>/' + tot + '</small></b></div></div>' +
+      '<div class="cvts">' + tab(-1, 'ALL', '#e2e8f0', own + '/' + tot) + rt + '</div>' +
+      '<div class="cvsr"><span>SORT</span>' + srt('rar', 'Rarity') + srt('ovr', 'OVR') + srt('nm', 'Name') + srt('nw', 'New' + (nw ? ' ' + nw : '')) + '<button class="cvs' + (CV.f.o ? ' on' : '') + '" onclick="CV.set(\'o\',' + (CV.f.o ? 0 : 1) + ')">Owned</button>' +
+      '<div class="cvpg"><button ' + (CV.pg ? '' : 'disabled') + ' onclick="CV.go(-1)">◀</button><b>' + (CV.pg + 1) + '<small>/' + pages + '</small></b><button ' + (CV.pg < pages - 1 ? '' : 'disabled') + ' onclick="CV.go(1)">▶</button></div></div></div>' +
+      '<div class="cvgrid cvgp">' + (cells || '<div class="panel">Nothing matches this filter yet.</div>') + '</div>';
   };
   CV.detail = function () {
     if (CV.sel == null || !P[CV.sel]) return '';
