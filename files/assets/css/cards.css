@@ -62,10 +62,10 @@
 .cvd .rr{grid-template-columns:44px 1fr 30px}
 
 .tabs button{font-size:13px;padding:8px 4px}
-.c.cv .cv-art svg text{display:none}
+
 
 .c.cv.r7{animation:none!important;filter:none!important;background:#05010a!important}
-.c.cv.r7 .cv-art svg text{fill:#fff}
+
 .c.cv.r7 .cv-holo{opacity:.07!important}.c.cv.r7:hover .cv-holo{opacity:.2!important}
 
 /* ===== draft board: locked vs available, high contrast ===== */
