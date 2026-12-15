@@ -97,6 +97,7 @@
     } else {
       s += '<g fill="none" stroke="#f8fafc" stroke-width=".3"><path d="M47 0V50"/><path d="M47 19A6 6 0 0 0 47 31"/></g>';
     }
+    if (o.dim) s += '<rect x="0" y="0" width="' + W + '" height="50" fill="#040914" opacity="' + o.dim + '"/>';
     s += '<rect x="0" y="0" width="' + W + '" height="50" fill="none" stroke="#f8fafc" stroke-width=".4"/>';
     s += '<rect x="0" y="0" width="' + W + '" height="50" fill="url(#pcLt)"/><rect x="0" y="0" width="' + W + '" height="50" fill="url(#pcSh)"/>';
     return s;
@@ -131,13 +132,48 @@
     }).join('');
   };
 
+  /* ---------- replay: the whole game's shots, in order, one bass hit each ---------- */
+  var rpTok = 0;
+  PC.rp = function (gi) {
+    if (S.brp) { S.brp = 0; rpTok++; render(); return; }
+    var g = S.ser.g[gi]; if (!g) return;
+    S.bvw = 'shots'; S.brp = 1; var tok = ++rpTok; render();
+    if (window.SF) SF.unlock();
+    var C = TC(), tn0 = S.tn || 'YOUR SQUAD', on0 = S.ser.t[1], ev = filtShots(g.box, 1, g).concat(filtShots(g.obox, 0, g)).sort(function (a, b) { return a.t - b.t; }),
+      env = { pre: 'rp', C: C, names: [g.box.p.map(function (p) { return p.n; }), g.obox.p.map(function (p) { return p.n; })], get ctw() { return document.querySelector('.pcc'); }, get zoomEl() { return document.querySelector('.pcc svg'); } },
+      st = window.SF ? SF.newState() : null, tMax = Math.max.apply(null, ev.map(function (s) { return s.t; }).concat([2800])) + 40, DUR = 52000, vt = 0, last = null, k = 0, fired = [], hold = 0;
+    ev.forEach(function (e) { e.at = null; }); if (window.SF) SF.gwMark(g, ev); var gwE = ev.filter(function (e) { return e.gw; })[0], gwP = 0, wAt = 0, wLast = 0, wps = window.SF ? SF.wpOf(g) : null;
+    if (window.SF) SF.paint('rp', st, null, env);
+    var lbl = function (e, age) { return (e.m && e.ck) || age < 1500 && e.m ? PC.label(e, e.me ? C.me : C.op) : ''; };
+    function f(now) {
+      if (tok !== rpTok || !S.brp) return;
+      var dg = document.getElementById('pcdots'); if (!dg) { return; }
+      if (last == null) last = now; var dt = now - last; last = now;
+      var T0 = vt / DUR * tMax, fac = now < hold ? .22 : 1;
+      if (gwE && T0 >= gwE.t - 14 && T0 < gwE.t) { fac = .09; if (!gwP) { gwP = 1; SF.hit('gwpre'); } }
+      vt += dt * fac * (S.brpx || 1);
+      var T = vt / DUR * tMax;
+      while (k < ev.length && ev[k].t <= T) {
+        var e = ev[k++]; e.at = now; fired.push(e);
+        var w = PC.full(e); env.px = Math.max(10, Math.min(90, (w.X + 2) / 98 * 100)); env.py = Math.max(10, Math.min(90, (w.Y + 2) / 54 * 100));
+        if (window.SF) SF.shot(e, st, env);
+        if (e.m) wAt = now; if (e.m && (e.ck === 'h' || e.bz)) hold = now + (e.gw ? 2800 : 1500);
+      }
+      var h = '';
+      for (var i = 0; i < fired.length; i++) { var e2 = fired[i], p = PC.full(e2), age = now - e2.at; h += SF.glyph(p.X, p.Y, .62, e2, age, e2.me ? C.me : C.op); }
+      for (var j = Math.max(0, fired.length - 14); j < fired.length; j++) { var e3 = fired[j], a3 = now - e3.at; if (e3.m && (e3.ck || a3 < 1700)) h += PC.label(e3, e3.me ? C.me : C.op); }
+      dg.innerHTML = h;
+      if (wps && window.SF && now - wLast > 80) { wLast = now; SF.wpDraw('rp', wps, T, C, tn0, on0, wAt); }
+      var q = document.getElementById('rpq'); 
+      if (k < ev.length || T < tMax) requestAnimationFrame(f); else { S.brp = 0; setTimeout(function () { if (tok === rpTok) render(); }, 2600); }
+    }
+    requestAnimationFrame(f);
+  };
   PC.marker = function (s, col) {
     var p = PC.full(s), X = p.X.toFixed(2), Y = p.Y.toFixed(2), h = '', hu = s.m && s.ck === 'h', cu = s.m && s.ck === 'c';
     var tip = '<title>' + s.nm + ' · ' + (s.m ? 'MAKE' : 'miss') + ' · ' + (ZN_[s.z] || '') + ' · ' + clock(s.t) + (s.cl ? ' · CLUTCH' : '') + (hu ? ' · GO-AHEAD' : '') + '</title>';
-    if (hu) h += '<circle cx="' + X + '" cy="' + Y + '" r="2.4" fill="#ef444440" stroke="#ef4444" stroke-width=".28"/><circle cx="' + X + '" cy="' + Y + '" r="3.3" fill="none" stroke="#ef4444" stroke-opacity=".4" stroke-width=".16"/>';
-    else if (cu) h += '<circle cx="' + X + '" cy="' + Y + '" r="2.2" fill="none" stroke="#a78bfa" stroke-width=".28"/>';
-    if (s.m) h += '<g filter="url(#pcDs)"><circle cx="' + X + '" cy="' + Y + '" r="1.02" fill="' + col + '" stroke="#fff" stroke-width=".26"/><circle cx="' + (p.X - .3).toFixed(2) + '" cy="' + (p.Y - .32).toFixed(2) + '" r=".3" fill="#fff" fill-opacity=".55"/></g>';
-    else { var d = .62; h += '<path d="M' + (p.X - d) + ' ' + (p.Y - d) + 'L' + (p.X + d) + ' ' + (p.Y + d) + 'M' + (p.X + d) + ' ' + (p.Y - d) + 'L' + (p.X - d) + ' ' + (p.Y + d) + '" stroke="#0b1220" stroke-opacity=".75" stroke-width=".78" stroke-linecap="round"/><path d="M' + (p.X - d) + ' ' + (p.Y - d) + 'L' + (p.X + d) + ' ' + (p.Y + d) + 'M' + (p.X + d) + ' ' + (p.Y - d) + 'L' + (p.X - d) + ' ' + (p.Y + d) + '" stroke="' + col + '" stroke-width=".42" stroke-linecap="round"/>'; }
+    if (window.SF) h = SF.glyph(p.X, p.Y, .62, s, Infinity, col);
+    else if (s.m) h = '<circle cx="' + X + '" cy="' + Y + '" r="1" fill="' + col + '" stroke="#fff" stroke-width=".25"/>'; else h = '<circle cx="' + X + '" cy="' + Y + '" r=".8" fill="none" stroke="' + col + '" stroke-width=".3"/>';
     return '<g>' + h + tip + '</g>';
   };
   PC.label = function (s, col) {
@@ -149,14 +185,15 @@
   PC.panel = function (g) {
     var C = TC(), me = filtShots(g.box, 1, g), op = filtShots(g.obox, 0, g), sh = me.concat(op), mode = S.bvw || 'shots', q = S.bq;
     var tn = S.tn || 'YOUR SQUAD', on = S.ser.t[0] + ' ' + S.ser.t[1];
-    var qb = function (l, v) { return "<button class='btn s " + (q === v ? 'on' : '') + "' onclick='bqS(" + (v == null ? 'null' : v) + ")'>" + l + '</button>'; };
+    var qb = function (l, v) { return "<button class='btn s " + (q === v ? 'on' : '') + "' onclick='S.brp=0;bqS(" + (v == null ? 'null' : v) + ")'>" + l + '</button>'; };
     var vb = function (l, v) { return "<button class='btn s " + (mode === v ? 'on' : '') + "' onclick=\"S.bvw='" + v + "';render()\">" + l + '</button>'; };
     var strip = function (name, col, pts, sm, right) {
       var c = function (l, o) { return "<span><b>" + l + '</b> ' + o.m + '-' + o.a + ' <i>' + pct(o.m, o.a) + '</i></span>'; };
       return "<div class='pcs' style='--tc:" + col + ";" + '' + "'><div class='pcn'><em></em>" + name + "<strong>" + pts + '</strong></div><div class="pcz">' + c('FG', sm.all) + c('PAINT', sm.p) + c('MID', sm.md) + c('3PT', sm.t) + '</div></div>';
     };
-    var body;
-    if (mode === 'heat') {
+    var gi = S.ser.g.indexOf(g), rp = !!S.brp && mode !== 'heat', body;
+    if (rp) body = "<g id='pcdots'></g>";
+    else if (mode === 'heat') {
       body = PC.hex(me.map(function (s) { var p = PC.full(s); return { X: p.X, Y: p.Y, m: s.m }; })) + PC.hex(op.map(function (s) { var p = PC.full(s); return { X: p.X, Y: p.Y, m: s.m }; }));
     } else {
       body = sh.map(function (s) { return PC.marker(s, s.me ? C.me : C.op); }).join('') + sh.filter(function (s) { return s.m && s.ck; }).map(function (s) { return PC.label(s, s.me ? C.me : C.op); }).join('');
@@ -164,8 +201,8 @@
     var leg = mode === 'heat'
       ? "<span class='pcl'>Hex size = shot volume · colour = FG%</span>" + HEAT.map(function (h, i) { return "<span><i style='background:" + h[1] + "'></i>" + ['<30%', '30-38%', '38-46%', '46-54%', '54%+'][i] + '</span>'; }).join('')
       : "<span><i class='pcmk' style='background:" + C.me + "'></i>" + tn + " make</span><span><b class='xk' style='color:" + C.me + "'>✕</b> miss</span><span><i class='pcmk' style='background:" + C.op + "'></i>" + on + " make</span><span><b class='xk' style='color:" + C.op + "'>✕</b> miss</span><span><i style='border:2px solid #ef4444;background:#ef444433'></i>go-ahead / buzzer</span><span><i style='border:2px solid #a78bfa'></i>cut the lead</span>";
-    return "<div class='pcw'><div class='qf'>" + qb('ALL', null) + qb('Q1', 0) + qb('Q2', 1) + qb('Q3', 2) + qb('Q4', 3) + (g.ot ? qb('OT', 4) : '') + "<button class='btn s " + (S.bcl ? 'on' : '') + "' onclick='bcS()'>⏱ CLUTCH</button><span class='pcsp'></span>" + vb('● SHOTS', 'shots') + vb('⬢ HEAT', 'heat') + '</div>' +
+    return "<div class='pcw'><div class='qf'>" + qb('ALL', null) + qb('Q1', 0) + qb('Q2', 1) + qb('Q3', 2) + qb('Q4', 3) + (g.ot ? qb('OT', 4) : '') + "<button class='btn s " + (S.bcl ? 'on' : '') + "' onclick='S.brp=0;bcS()'>⏱ CLUTCH</button><span class='pcsp'></span><button class='btn s " + (rp ? 'on' : '') + "' onclick='PC.rp(" + gi + ")'>" + (rp ? '■ STOP' : '▶ REPLAY') + "</button>" + vb('● SHOTS', 'shots') + vb('⬢ HEAT', 'heat') + '</div>' +
       "<div class='pcb'>" + strip(tn, C.me, g.a, summ(me), 0) + strip(on, C.op, g.b, summ(op), 1) + '</div>' +
-      "<div class='pcc'><svg viewBox='-2 -2 98 54' xmlns='http://www.w3.org/2000/svg'>" + PC.defs + PC.floor({ full: true, me: C.me, op: C.op }) + "<g clip-path='url(#pcCl)'>" + body + "</g>" + (sh.length ? '' : "<g font-family='system-ui' text-anchor='middle'><rect x='27' y='21' width='40' height='8' rx='2' fill='#0b1220' fill-opacity='.85'/><text x='47' y='25.8' font-size='2.4' font-weight='700' fill='#cbd5e1'>No shots match this filter</text></g>") + "</svg></div><div class='fcl'>" + leg + '</div></div>';
+      "<div class='pcc'><svg viewBox='-2 -2 98 54' xmlns='http://www.w3.org/2000/svg'>" + PC.defs + PC.floor({ full: true, me: C.me, op: C.op, dim: rp ? .5 : .3 }) + "<g clip-path='url(#pcCl)'>" + body + "</g>" + (sh.length ? '' : "<g font-family='system-ui' text-anchor='middle'><rect x='27' y='21' width='40' height='8' rx='2' fill='#0b1220' fill-opacity='.85'/><text x='47' y='25.8' font-size='2.4' font-weight='700' fill='#cbd5e1'>No shots match this filter</text></g>") + "</svg></div>" + (rp && window.SF ? SF.hud('rp', C, tn, S.ser.t[1], SF.wpHTML(SF.wpOf(g), 0, C, tn, S.ser.t[1])) : (window.SF ? SF.wpMount('bw', SF.wpHTML(SF.wpOf(g), Infinity, C, tn, S.ser.t[1])) : '')) + "<div class='fcl'>" + leg + '</div></div>';
   };
 })();
