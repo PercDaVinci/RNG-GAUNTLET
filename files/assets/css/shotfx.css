@@ -37,3 +37,9 @@
 .sfgt span{display:block;margin-top:.1em;font:900 clamp(22px,6vw,56px) system-ui;letter-spacing:.06em;text-shadow:0 0 24px currentColor,0 3px 0 #000,0 0 3px #000}
 .sfgt em{display:block;margin-top:.3em;font:800 clamp(11px,2.4vw,18px) system-ui;font-style:normal;letter-spacing:.22em;color:#e2e8f0;text-shadow:0 2px 6px #000}
 @media (prefers-reduced-motion:reduce){.sfgr{display:none}.sfgt{transform:translate(-50%,-50%)}}
+
+.schr{display:flex;gap:8px;margin:8px 0 6px}.schr span{flex:1;min-width:0;padding:6px 10px;border-radius:10px;background:#0b1220;border:1px solid #1b2745;border-left:3px solid var(--c);display:flex;flex-direction:column;gap:1px}
+.schr small{font:800 9px system-ui;letter-spacing:.16em;color:#8a97b4;text-transform:uppercase}.schr b{font:800 13px system-ui;color:#e8edf7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.schr span.flip{animation:schf .9s ease-out}@keyframes schf{0%{background:var(--c);box-shadow:0 0 18px var(--c)}100%{background:#0b1220;box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.schr span.flip{animation:none}}
+.pcsc{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 8px}.pcsc div{flex:1;min-width:210px;padding:7px 10px;border-radius:10px;background:#0b1220;border:1px solid #1b2745;border-left:3px solid var(--c);font:700 11px/1.5 system-ui;color:#cbd5e1}.pcsc small{display:block;font:800 9px system-ui;letter-spacing:.16em;color:#8a97b4;text-transform:uppercase}
