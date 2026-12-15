@@ -24,7 +24,7 @@
     try {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       var comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 8; comp.ratio.value = 10; comp.attack.value = .002; comp.release.value = .14;
-      var master = ac.createGain(); master.gain.value = .95;
+      var master = ac.createGain(); master.gain.value = .62;
       var sh = ac.createWaveShaper(), c = new Float32Array(512), k = 3.2;
       for (var i = 0; i < 512; i++) { var x = i / 256 - 1; c[i] = (1 + k) * x / (1 + k * Math.abs(x)); }
       sh.curve = c; sh.oversample = '2x';
@@ -184,8 +184,8 @@
     var side = function (k, col, name) {
       return '<div class="sfc" style="--c:' + col + '"><div class="sfcn"><i></i>' + name + '</div><div class="sfcr"><div><b id="' + pre + 'm' + k + '">0</b><small>MADE</small></div><div class="x"><b id="' + pre + 'x' + k + '">0</b><small>MISSED</small></div><div class="t"><b id="' + pre + 't' + k + '">0</b><small>3PM</small></div></div></div>';
     };
-    return '<div class="sfh" id="' + pre + 'h" style="--me:' + C.me + ';--op:' + C.op + '">' + SF.wpMount(pre, wpHtml) + '<div class="sfhd"><div class="sfn" id="' + pre + 'n">TIP-OFF</div><div class="sfs" id="' + pre + 's">&nbsp;</div></div>' +
-      '<div class="sfcs">' + side(0, C.me, nm) + side(1, C.op, no) + '</div><div class="sfst" id="' + pre + 'st"></div><div class="sfz" id="' + pre + 'z"></div></div>';
+    return '<div class="sfh" id="' + pre + 'h" style="--me:' + C.me + ';--op:' + C.op + '">' + '<div class="sfhd"><div class="sfn" id="' + pre + 'n">TIP-OFF</div><div class="sfs" id="' + pre + 's">&nbsp;</div></div>' +
+      '<div class="sfcs">' + side(0, C.me, nm) + side(1, C.op, no) + '</div></div>';
   };
   function pop(el) { if (!el || RM) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   function setN(id, v) { var el = document.getElementById(id); if (el && el.textContent !== String(v)) { el.textContent = v; pop(el); } }
@@ -270,38 +270,32 @@
     return out;
   };
   var wpN = 0, wpC = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  SF.wpReset = function (g) { if (wpC) wpC.delete(g); };
   SF.wpOf = function (g) { var r = wpC && wpC.get(g); if (!r) { r = SF.wpSeries(g); if (wpC) wpC.set(g, r); } return r; };
   /* svg + header for the win-probability panel; T = game time to draw up to */
   SF.wpHTML = function (ser, T, C, nm, no, swAt) {
-    var W = 320, H = 112, X0 = 6, X1 = 314, Y0 = 8, Y1 = 98, tot = ser.total, id = 'wp' + (++wpN),
+    var X0 = 8, X1 = 152, Y0 = 32, Y1 = 72, tot = ser.total, id = 'wp' + (++wpN),
       x = function (t) { return X0 + (X1 - X0) * Math.min(1, t / tot); }, y = function (w) { return Y0 + (1 - w) * (Y1 - Y0); }, mid = y(.5);
     var pts = ser.filter(function (p) { return p.t <= T; }); if (!pts.length) pts = [ser[0]];
     var last = pts[pts.length - 1], d = '', i;
-    for (i = 0; i < pts.length; i++) {
-      var p = pts[i]; if (i) d += 'L' + f2(x(p.t)) + ' ' + f2(y(pts[i - 1].wp));   // hold, then jump on the shot: reads as bounces
-      d += (i ? 'L' : 'M') + f2(x(p.t)) + ' ' + f2(y(p.wp));
-    }
+    for (i = 0; i < pts.length; i++) { var p = pts[i]; if (i) d += 'L' + f2(x(p.t)) + ' ' + f2(y(pts[i - 1].wp)); d += (i ? 'L' : 'M') + f2(x(p.t)) + ' ' + f2(y(p.wp)); }
     var xe = x(Math.max(last.t, Math.min(T, tot)));
     d += 'L' + f2(xe) + ' ' + f2(y(last.wp));
     var area = d + 'L' + f2(xe) + ' ' + f2(mid) + 'L' + f2(x(0)) + ' ' + f2(mid) + 'Z';
-    var grid = [.25, .5, .75].map(function (v) { return '<line x1="' + X0 + '" x2="' + X1 + '" y1="' + f2(y(v)) + '" y2="' + f2(y(v)) + '" stroke="' + (v === .5 ? '#64748b' : '#1e2a47') + '" stroke-width="' + (v === .5 ? .8 : .6) + '" ' + (v === .5 ? '' : 'stroke-dasharray="2 3"') + '/>'; }).join('');
-    var qs = ''; for (i = 1; i < tot / 720; i++) qs += '<line x1="' + f2(x(i * 720)) + '" x2="' + f2(x(i * 720)) + '" y1="' + Y0 + '" y2="' + Y1 + '" stroke="#1b2745" stroke-width=".6"/>';
-    for (i = 0; i < tot / 720; i++) qs += '<text x="' + f2(x(i * 720 + 360)) + '" y="' + (H - 3) + '" font-size="7" font-weight="800" fill="#475569" text-anchor="middle" font-family="system-ui">' + (i > 3 ? 'OT' : 'Q' + (i + 1)) + '</text>';
-    var mk = '';
-    pts.forEach(function (p) { if (p.e && (p.e.ck === 'h' || p.e.bz)) mk += '<path d="M' + f2(x(p.t)) + ' ' + f2(y(p.wp) - 4) + 'l3 4-3 4-3-4z" fill="#ef4444" stroke="#fff" stroke-width=".6"/>'; });
-    var ph = RM ? 0 : (performance.now() % 1100) / 1100, sa = swAt ? performance.now() - swAt : 1e9, lead = last.wp >= .5, lc = lead ? C.me : C.op, sw = Math.abs(last.d) >= .04 && sa < 2300 && last.e && !last.end;
-    var dot = '<circle cx="' + f2(xe) + '" cy="' + f2(y(last.wp)) + '" r="' + f2(4 + ph * 8) + '" fill="' + lc + '" opacity="' + f2(.45 * (1 - ph)) + '"/><circle cx="' + f2(xe) + '" cy="' + f2(y(last.wp)) + '" r="3.6" fill="#fff" stroke="' + lc + '" stroke-width="2"/>';
-    if (sw) { var up = last.d > 0, so = sa < 1700 ? 1 : Math.max(0, (2300 - sa) / 600), ty = Math.max(16, Math.min(Y1 - 4, y(last.wp) + (up ? -10 : 17) + (up ? -1 : 1) * Math.min(sa, 600) / 60)); dot += '<text opacity="' + f2(so) + '" x="' + f2(Math.min(X1 - 14, Math.max(X0 + 16, xe))) + '" y="' + f2(ty) + '" font-size="12" font-weight="900" text-anchor="middle" fill="' + (last.e.me ? C.me : C.op) + '" stroke="#05080f" stroke-width="2.4" paint-order="stroke" font-family="system-ui">' + (up ? '▲' : '▼') + Math.round(Math.abs(last.d) * 100) + '%</text>'; }
-    var pm = Math.round(last.wp * 100);
-    return '<div class="sfwh"><span>WIN PROBABILITY</span><div class="sfwb"><span style="color:' + C.me + '">' + nm + ' <b>' + pm + '%</b></span><span style="color:' + C.op + '"><b>' + (100 - pm) + '%</b> ' + no + '</span></div></div>' +
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" class="sfws"><defs><linearGradient id="' + id + 'g" x1="0" y1="' + Y0 + '" x2="0" y2="' + Y1 + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="' + C.me + '"/><stop offset=".5" stop-color="' + C.me + '"/><stop offset=".5" stop-color="' + C.op + '"/><stop offset="1" stop-color="' + C.op + '"/></linearGradient>' +
-      '<clipPath id="' + id + 'a"><rect x="0" y="0" width="' + W + '" height="' + f2(mid) + '"/></clipPath><clipPath id="' + id + 'b"><rect x="0" y="' + f2(mid) + '" width="' + W + '" height="' + H + '"/></clipPath>' +
-      '<linearGradient id="' + id + 'fa" x1="0" y1="' + Y0 + '" x2="0" y2="' + f2(mid) + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="' + C.me + '" stop-opacity=".62"/><stop offset="1" stop-color="' + C.me + '" stop-opacity=".04"/></linearGradient>' +
-      '<linearGradient id="' + id + 'fb" x1="0" y1="' + Y1 + '" x2="0" y2="' + f2(mid) + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="' + C.op + '" stop-opacity=".62"/><stop offset="1" stop-color="' + C.op + '" stop-opacity=".04"/></linearGradient></defs>' +
-      '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#070d1c" rx="8"/>' + grid + qs +
-      '<path d="' + area + '" fill="url(#' + id + 'fa)" clip-path="url(#' + id + 'a)"/><path d="' + area + '" fill="url(#' + id + 'fb)" clip-path="url(#' + id + 'b)"/>' +
-      '<path d="' + d + '" fill="none" stroke="url(#' + id + 'g)" stroke-width="5" stroke-opacity=".28" stroke-linejoin="round"/><path d="' + d + '" fill="none" stroke="url(#' + id + 'g)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
-      mk + dot + '<text x="' + (X0 + 3) + '" y="' + (Y0 + 8) + '" font-size="7" font-weight="800" fill="#475569" font-family="system-ui">100%</text><text x="' + (X0 + 3) + '" y="' + (Y1 - 2) + '" font-size="7" font-weight="800" fill="#475569" font-family="system-ui">0%</text></svg>';
+    var qs = ''; for (i = 1; i < tot / 720; i++) qs += '<line x1="' + f2(x(i * 720)) + '" x2="' + f2(x(i * 720)) + '" y1="' + Y0 + '" y2="' + Y1 + '" stroke="#fff" stroke-opacity=".08" stroke-width=".6"/>';
+    var mk = ''; pts.forEach(function (p) { if (p.e && (p.e.ck === 'h' || p.e.bz)) mk += '<circle cx="' + f2(x(p.t)) + '" cy="' + f2(y(p.wp)) + '" r="1.8" fill="#ef4444"/>'; });
+    var ph = RM ? 0 : (performance.now() % 1100) / 1100, sa = swAt ? performance.now() - swAt : 1e9, lead = last.wp >= .5, lc = lead ? C.me : C.op,
+      sw = Math.abs(last.d) >= .04 && sa < 2300 && last.e && !last.end, pm = Math.round(last.wp * 100), ey = y(last.wp);
+    var dot = '<circle cx="' + f2(xe) + '" cy="' + f2(ey) + '" r="' + f2(2.5 + ph * 6) + '" fill="' + lc + '" opacity="' + f2(.5 * (1 - ph)) + '"/><circle cx="' + f2(xe) + '" cy="' + f2(ey) + '" r="2.4" fill="#fff"/>';
+    var tag = '';
+    if (sw) { var up = last.d > 0, so = sa < 1700 ? 1 : Math.max(0, (2300 - sa) / 600);  tag = '<text x="152" y="26" text-anchor="end" font-size="15" font-weight="900" fill="' + (last.e.me ? C.me : C.op) + '" opacity="' + f2(so) + '" font-family="system-ui">' + (up ? '▲' : '▼') + Math.round(Math.abs(last.d) * 100) + '</text>'; }
+    return '<svg viewBox="0 0 160 80" class="sfws"><defs><linearGradient id="' + id + 'g" x1="0" y1="' + Y0 + '" x2="0" y2="' + Y1 + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="' + C.me + '"/><stop offset=".5" stop-color="' + C.me + '"/><stop offset=".5" stop-color="' + C.op + '"/><stop offset="1" stop-color="' + C.op + '"/></linearGradient>' +
+      '<clipPath id="' + id + 'a"><rect x="0" y="0" width="160" height="' + f2(mid) + '"/></clipPath><clipPath id="' + id + 'b"><rect x="0" y="' + f2(mid) + '" width="160" height="80"/></clipPath></defs>' +
+      '<text x="8" y="11" font-size="7" font-weight="800" letter-spacing="1" fill="#cbd5e1" fill-opacity=".75" font-family="system-ui">WIN PROBABILITY</text>' +
+      '<text x="8" y="29" font-size="19" font-weight="900" fill="' + C.me + '" font-family="system-ui" stroke="#05080f" stroke-opacity=".5" stroke-width=".8" paint-order="stroke">' + pm + '<tspan font-size="10" dx="1">%</tspan></text>' + tag +
+      qs + '<line x1="' + X0 + '" x2="' + X1 + '" y1="' + f2(mid) + '" y2="' + f2(mid) + '" stroke="#fff" stroke-opacity=".28" stroke-width=".7" stroke-dasharray="2 2.5"/>' +
+      '<path d="' + area + '" fill="' + C.me + '" fill-opacity=".30" clip-path="url(#' + id + 'a)"/><path d="' + area + '" fill="' + C.op + '" fill-opacity=".30" clip-path="url(#' + id + 'b)"/>' +
+      '<path d="' + d + '" fill="none" stroke="url(#' + id + 'g)" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>' + mk + dot + '</svg>';
   };
   SF.wpMount = function (pre, html) { return '<div class="sfw" id="' + pre + 'w">' + (html || '') + '</div>'; };
   SF.wpDraw = function (pre, ser, T, C, nm, no, swAt) { var el = document.getElementById(pre + 'w'); if (el) el.innerHTML = SF.wpHTML(ser, T, C, nm, no, swAt); };

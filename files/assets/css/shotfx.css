@@ -22,12 +22,6 @@
 .sfctl{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}.sfctl .btn.on{border-color:#ef4444;color:#fca5a5;animation:sfrp 1s infinite}@keyframes sfrp{50%{box-shadow:0 0 16px #ef444477}}
 @media (prefers-reduced-motion:reduce){.sfn.pop,.sfcr b.pop,.sfst i.on,.sfctl .btn.on{animation:none}}
 
-.sfw{margin:0 0 10px;padding:10px;border-radius:12px;background:#070d1c;border:1px solid #1b2745;box-shadow:inset 0 0 30px #0006}
-.sfwh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}.sfwh>span{font:900 11px system-ui;letter-spacing:2px;color:#94a3b8}
-.sfwb{display:flex;gap:14px;font:800 11px system-ui;letter-spacing:1px;text-transform:uppercase}.sfwb b{font:900 22px system-ui;letter-spacing:0}
-.sfws{display:block;width:100%;height:auto;overflow:visible}.sfwr{transform-box:fill-box;transform-origin:center;animation:sfwp 1.1s ease-out infinite}@keyframes sfwp{0%{transform:scale(.5);opacity:.5}100%{transform:scale(2);opacity:0}}
-.sfsw{animation:sfsw 1.6s ease-out forwards}@keyframes sfsw{0%{opacity:0;transform:translateY(8px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.sfwr,.sfsw{animation:none}}
 
 .sfgw{position:fixed;inset:0;z-index:99999;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#0000 0%,#05080f55 100%)}
 .sfgr{position:absolute;left:50%;top:50%;width:46vmin;height:46vmin;border-radius:50%;border:.9vmin solid #fde047;box-shadow:0 0 6vmin #fde047,inset 0 0 6vmin #ef4444;transform:translate(-50%,-50%) scale(.05);opacity:0}.sfgr.b{border-color:#fff}.sfgr.c{border-color:#ef4444}
@@ -43,3 +37,8 @@
 .schr span.flip{animation:schf .9s ease-out}@keyframes schf{0%{background:var(--c);box-shadow:0 0 18px var(--c)}100%{background:#0b1220;box-shadow:none}}
 @media (prefers-reduced-motion:reduce){.schr span.flip{animation:none}}
 .pcsc{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 8px}.pcsc div{flex:1;min-width:210px;padding:7px 10px;border-radius:10px;background:#0b1220;border:1px solid #1b2745;border-left:3px solid var(--c);font:700 11px/1.5 system-ui;color:#cbd5e1}.pcsc small{display:block;font:800 9px system-ui;letter-spacing:.16em;color:#8a97b4;text-transform:uppercase}
+
+/* mini win-probability square: sits in the corner of the court, see-through */
+.sfw{position:absolute;top:8px;right:8px;width:clamp(120px,36%,176px);aspect-ratio:2/1;z-index:4;pointer-events:none;border-radius:10px;background:rgba(5,9,20,.42);border:1px solid rgba(203,213,225,.18);box-shadow:0 4px 18px -6px #000a;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:.88;overflow:hidden}
+.sfw .sfws{display:block;width:100%;height:100%}
+.pcc{position:relative}.sfcs{margin:8px 0 2px}
