@@ -4,6 +4,10 @@
 assets/
   vendor/       third-party libraries (GSAP, lottie-web) - see vendor/README.md
   animations/   local Lottie JSON files (generated, original artwork, no third-party license)
+  css/          cards.css, court.css, shotfx.css
+  js/cards.js   premium rarity cards + cartoon avatars (window.CV)
+  js/court.js   full-court renderer (window.PC)
+  js/shotfx.js  shot FX, win-probability overlay (window.SF)
   js/fx.js      the FX layer (window.FX) - all GSAP/Lottie usage lives here
 ```
 
