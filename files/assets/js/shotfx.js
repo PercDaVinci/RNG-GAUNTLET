@@ -250,7 +250,7 @@
     var s = t < 2880 ? 2880 - t : Math.max(0, ((Math.floor(t / 720) + 1) * 720 - t) / 720 * 300);
     if (s <= 0) return margin > 0 ? 1 : margin < 0 ? 0 : .5;
     var f = Math.min(1, s / 2880), sd = 12 * Math.sqrt(Math.max(s, 12) / 2880 * (t < 2880 ? 1 : 1.2));
-    return Math.min(.995, Math.max(.005, phi((margin + Math.max(-12, Math.min(12, edge || 0)) * f) / sd)));
+    return Math.min(.995, Math.max(.005, phi((margin + Math.max(-30, Math.min(30, edge || 0)) * f) / sd)));
   };
   /* full-game series of {t, wp, d (change), e} from a game object ({box,obox,edge}) */
   SF.wpSeries = function (g) {
