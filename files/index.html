@@ -225,6 +225,54 @@ button{transition:transform .3s cubic-bezier(.34,1.56,.64,1),filter .12s,box-sha
 @media(max-width:560px){.scsp{height:90vh}.tabs{flex-wrap:wrap}.tabs button{flex:1 1 30%;font-size:12px;letter-spacing:0;padding:8px 4px;min-width:0;white-space:nowrap}}
 @media(min-width:900px){.scc{position:fixed;top:auto;bottom:16px;left:auto;right:16px;transform:none;width:410px;max-height:calc(100vh - 32px);margin:0;border-radius:20px;animation:scR .3s both}.scc.dkl{right:auto;left:16px}.scc .sx-st{grid-template-columns:repeat(3,1fr);padding-top:4px}.scc .sx-r{grid-template-columns:repeat(2,1fr)}.scsp{display:none}}
 @keyframes scR{from{opacity:0;transform:translateX(24px)}}
+
+/* ===== squad popup v3 ===== */
+.sqmo{align-items:center!important}
+.sqm.sq3{display:flex;flex-direction:column;max-height:calc(100dvh - 20px)!important;overflow:hidden!important;padding:12px!important;gap:8px}
+.sq3 .sqh{margin:0;font:900 22px/1 var(--fd);letter-spacing:.08em}.sq3 .sqpre{margin:0}
+.sq3 .sqs{margin:0}.sq3 .sqt b{font-family:var(--fd)}
+.sqtb4{grid-template-columns:repeat(4,1fr)!important;margin:0!important}.sqtb4 .sqb{padding:10px 4px;font:800 13px var(--fd);letter-spacing:.08em}
+.sqbd{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.sqgo{display:flex;gap:8px;align-items:center;justify-content:space-between}.sqgo .btn{margin:0}
+.mhd{display:grid;grid-template-columns:44px 1fr 38px 1.1fr 40px;gap:6px;align-items:center;padding:0 6px 4px;font:800 11px var(--fd);letter-spacing:.14em;color:#64748b}
+.mhd .mauto{grid-column:5;padding:4px 6px;font-size:11px;margin:0;white-space:nowrap;justify-self:end}
+.mrw{display:grid;grid-template-columns:44px 1fr 38px 1.1fr 40px;gap:6px;align-items:center;padding:5px 6px;margin:3px 0;border-radius:10px;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 16%,#0b1220),#0b1220 40%);border-left:3px solid var(--rc)}
+.msl{font:900 15px/1 var(--fd);letter-spacing:.06em;color:var(--rc)}
+.mnm{min-width:0}.mnm b{display:block;font:800 16px/1.05 var(--fd);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.mnm small{display:block;font:600 11px/1.3 var(--fd);letter-spacing:.06em;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.mt{font-style:normal;font-weight:800;padding:0 4px;border-radius:4px;margin-left:2px}.mt.g{color:#86efac;background:#14532d88}.mt.b{color:#fda4af;background:#7f1d1d88}
+.mov{display:grid;place-items:center;height:30px;font:900 17px/1 var(--fd);color:#fff;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);background:linear-gradient(160deg,var(--rc),color-mix(in srgb,var(--rc) 40%,#000))}
+.msl2{display:flex;align-items:center;gap:6px}.msl2 input{flex:1;min-width:0;accent-color:var(--rc)}.msl2 b{font:900 15px var(--fd);min-width:30px;text-align:right}
+.mlk{width:36px;height:30px;border-radius:8px;border:1px solid #2b3a5c;background:#0e1730;cursor:pointer;font-size:14px}.mlk.on{border-color:#38bdf8;background:#082f49}
+.msep{margin:6px 0 2px;font:800 11px var(--fd);letter-spacing:.2em;color:#64748b}
+.sqhint{margin:0 0 6px;font:600 12px system-ui;color:#94a3b8}.sqrl{font:800 12px var(--fd);letter-spacing:.2em;color:#94a3b8;margin:4px 0}
+.sqr5,.sqr6{display:grid;gap:6px;margin-bottom:6px}.sqr5{grid-template-columns:repeat(5,minmax(0,1fr))}.sqr6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.sqcd small{display:block;text-align:center;font:800 11px var(--fd);letter-spacing:.1em;color:#94a3b8;margin-top:2px}
+.sqcd .c.cv.pk{box-shadow:0 0 0 3px #ffb020,0 0 18px #ffb020aa}
+@media(min-width:760px){.sqr5,.sqr6{max-width:820px;margin-inline:auto}.sqr5{grid-template-columns:repeat(5,1fr);max-width:700px}}
+.sqoff .osc{padding:8px 10px!important;margin:5px 0!important}.sqoff>p{margin:0 0 6px;font-size:12px}
+@media(min-width:760px){.sqoff{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.sqoff>p{grid-column:1/-1}}
+.sqsyn .syb{display:none}.sqsyn .syd{margin:0}
+@media(min-width:760px){.sqsyn .syd{column-count:2;column-gap:10px}.sqsyn .syc,.sqsyn .syt,.sqsyn small.mut{column-span:all}.sqsyn .syr{break-inside:avoid}}
+
+.sq3 .sqs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important}
+.sq3 .sqt{grid-column:auto!important;padding:6px 4px!important;min-height:0!important;border-radius:10px!important}
+.sq3 .sqt small{font:800 9.5px var(--fd)!important;letter-spacing:.12em!important}.sq3 .sqt b{font-size:19px!important;line-height:1.05!important;white-space:nowrap}.sq3 .sqt em{display:none}
+.sq3 .sqpre{padding:8px 44px 8px 10px!important}.sq3 .sqpre b{font:900 18px/1.1 var(--fd)!important;letter-spacing:.06em}.sq3 .sqpre small{font-size:11px}
+@media(max-width:560px){.mhd,.mrw{grid-template-columns:34px minmax(0,1fr) 30px 104px 32px;gap:5px}.msl{font-size:13px}.mov{height:26px;font-size:15px}.mlk{width:32px;height:28px}.msl2 b{font-size:13px;min-width:26px}.mnm b{font-size:15px}}
+
+.ofg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}@media(min-width:760px){.ofg{grid-template-columns:repeat(4,1fr)}}
+.oft{position:relative;display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:6px;padding:8px;border-radius:11px;border:2px solid #22304d;background:#0d1529;color:#e2e8f0;cursor:pointer;text-align:left}
+.oft span{font-size:20px}.oft b{font:800 14px/1.05 var(--fd);letter-spacing:.03em;text-transform:uppercase}.oft em{font:900 13px var(--fd);font-style:normal;color:#94a3b8}.oft em.g{color:#4ade80}.oft em.b{color:#fb7185}
+.oft i{position:absolute;top:-7px;right:8px;font:900 9px var(--fd);letter-spacing:.14em;font-style:normal;background:#22c55e;color:#04210f;padding:1px 5px;border-radius:5px}
+.oft.vw{border-color:#64748b}.oft.on{border-color:var(--gold);background:linear-gradient(160deg,#3a2a05,#0d1529);box-shadow:0 0 14px -4px var(--gold)}
+.ofd{margin-top:8px;padding:10px;border-radius:12px;border:1px solid #2b3a5c;background:#0a1122}.ofdh{display:flex;align-items:center;gap:8px}.ofdh span{font-size:22px}.ofdh b{font:900 19px var(--fd);letter-spacing:.04em;text-transform:uppercase}.ofdh em{margin-left:auto;font:900 11px var(--fd);letter-spacing:.14em;font-style:normal;color:#04210f;background:#4ade80;padding:2px 7px;border-radius:6px}
+.ofd small{display:block;color:#94a3b8;margin:3px 0 6px}
+.syn3h{display:grid;grid-template-columns:1fr 1fr;gap:6px}.syn3h button{padding:8px;border-radius:11px;border:2px solid #22304d;background:#0d1529;color:#cbd5e1;font:800 14px var(--fd);letter-spacing:.08em;cursor:pointer}.syn3h b{font-size:18px;margin-left:4px}.syn3h small{color:#64748b}
+.syn3h .on.g{border-color:#22c55e;background:#052e16;color:#86efac}.syn3h .on.b{border-color:#f43f5e;background:#3f0a14;color:#fda4af}
+.syn3d{display:flex;gap:10px;align-items:center;margin:8px 0;padding:10px;border-radius:12px;border-left:4px solid #22c55e;background:#06140d;min-height:62px}.syn3d.b{border-color:#f43f5e;background:#170509}.syn3d>span{font-size:26px}.syn3d b{font:900 17px var(--fd);letter-spacing:.03em;text-transform:uppercase}.syn3d small{display:block;color:#94a3b8;font-size:12px}
+.syn3g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}@media(min-width:760px){.syn3g{grid-template-columns:repeat(3,1fr)}}
+.syn3g button{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:9px;border:1px solid #22304d;background:#0b1222;color:#e2e8f0;font:700 12.5px/1.1 var(--fd);letter-spacing:.02em;text-align:left;cursor:pointer;text-transform:uppercase}.syn3g button span{font-size:15px}.syn3g button.on{border-color:#e2e8f0;background:#1a2540}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap"><link rel="stylesheet" href="assets/css/cards.css">
 <link rel="stylesheet" href="assets/css/court.css">
 <link rel="stylesheet" href="assets/css/shotfx.css"><link rel="stylesheet" href="assets/css/pack.css"></head><body><div id="app"></div>
@@ -1000,6 +1048,20 @@ function pkSpec(){const i=S.rev[S.rv],p=S.sl[i],rr=rar(p.ovr);return{key:S.rv+':
  next:()=>nx(),skip:()=>{S.rv=S.rev.length;render()}}}
 function pkPost(){if(!window.PK)return;if(S.rev&&S.rv<S.rev.length&&!MENU)PK.mount(pkSpec());else PK.unmount()}
 function mxPost(){document.querySelectorAll('.mo>div').forEach(d=>{if(d.querySelector(':scope>.mox')||d.querySelector('.bh .btn'))return;const mo=d.parentNode,b=document.createElement('button');b.className='mox';b.type='button';b.setAttribute('aria-label','Close');b.textContent='✕';b.onclick=e=>{e.stopPropagation();if(mo.getAttribute('onclick'))mo.onclick(e);else{S.pre=null;S.modal=null;S.pick=null;render()}};d.insertBefore(b,d.firstChild)})}
+
+/* ===== squad popup v3: four tabs that each fit the screen (no long scroll) ===== */
+function sqT(i){S.sq=['min','ros','off','syn'][i]||'min';render()}
+function squadM(){const tab=S.sq||'min',tot=S.min.reduce((a,b)=>a+b,0),LK=S.lk2||[],pr=S.pre,sg=syn(S.sl,1).reduce((a,x)=>a+x.v,0),T2=(l,v,c,x)=>`<div class='sqt' style='--hc:${c}'><small>${l}</small><b>${v}</b>${x?`<em>${x}</em>`:''}</div>`,tb2=(l,on,i)=>`<button class='sqb${on?' on':''}' onclick='sqT(${i})'>${l}</button>`;let body='';
+if(tab=='ros'){const cd=i=>{const p=S.sl[i],rr=rar(ev(p));return`<div class='sqcd${S.pick==i?' on':''}'>${CV.card({p,rr,ovr:ev(p),slot:SNM[i],icon:R[rr][1],archetype:AN[p.a],cls:S.pick==i?'pk':'',onclick:'swap('+i+')'})}<small>${SNM[i]} · ${S.min[i]}m</small></div>`};
+ body=`<p class='sqhint'>Tap a player, then another, to swap their roster spots.</p><div class='sqrl'>STARTERS</div><div class='sqr5'>${[0,1,2,3,4].map(cd).join('')}</div><div class='sqrl'>6TH MAN + BENCH</div><div class='sqr6'>${[5,6,7,8,9,10].map(cd).join('')}</div>`}
+else if(tab=='off'){const cur=S.off||'auto',vw=S.offV||cur,best=OFO.slice(1).map(k=>[k,offFit(k).v]).sort((a,b)=>b[1]-a[1])[0][0],PT=['P&R','ISO','POST','C&S','FAST'],o=OFS[vw],f=offFit(vw),mx=2.6;
+ body=`<div class='ofg'>${OFO.map(k=>{const q=OFS[k],v=offFit(k).v;return`<button class='oft${k==cur?' on':''}${k==vw?' vw':''}' onclick='S.offV="${k}";setOff("${k}")'><span>${q.ic}</span><b>${q.n}</b><em class='${k=='auto'?'':v>=0?'g':'b'}'>${k=='auto'?'NO BONUS':(v>0?'+':'')+v}</em>${k==best?`<i>BEST</i>`:''}</button>`}).join('')}</div><div class='ofd'><div class='ofdh'><span>${o.ic}</span><b>${o.n}</b>${vw==cur?`<em>ACTIVE</em>`:''}</div><small>${o.d}</small><div class='opw'>${o.pw.map((w,i)=>`<span><i style='height:${Math.round(w/mx*100)}%;background:${w>=1.15?'#34d399':w<=.8?'#64748b':'#fbbf24'}'></i><em>${PT[i]}</em></span>`).join('')}</div>${f.tags.length?`<div>${f.tags.map(t=>`<span class='ch ${t.ok?'g':'b'}'>${t.ok?'✅':'⚠️'} ${t.t}</span>`).join('')}</div>`:''}</div>`}
+else if(tab=='syn'){const all=(syn(S.sl,1),syn.ALL||[]),act=syn(S.sl,1),ga=act.filter(x=>x.v>0).length,ba=act.filter(x=>x.v<0).length,G=S.synG||'g',lst=all.filter(x=>G=='g'?x[2]:!x[2]),si=Math.min(S.synI||0,lst.length-1),x=lst[si]||['','',1];
+ body=`<div class='syn3h'><button class='${G=='g'?'on g':''}' onclick='S.synG="g";S.synI=0;render()'>✅ GOOD <b>${ga}</b><small>/${all.filter(x=>x[2]).length} active</small></button><button class='${G=='b'?'on b':''}' onclick='S.synG="b";S.synI=0;render()'>⚠️ BAD <b>${ba}</b><small>/${all.filter(x=>!x[2]).length} active</small></button></div><div class='syn3d ${G}'><span>${x[0]}</span><div><b>${x[1]}</b><small>${SYD[x[1]]||''}</small></div></div><div class='syn3g'>${lst.map((y,i)=>`<button class='${i==si?'on':''}' onclick='S.synI=${i};render()'><span>${y[0]}</span>${y[1]}</button>`).join('')}</div><small class='mut' style='display:block;margin-top:6px'>The book never says which ones your lineup triggers. Work it out.</small>`}
+else{body=`<div class='mhd'><span>SLOT</span><span>PLAYER</span><span>OVR</span><span>MINUTES</span><button class='btn s mauto' onclick='autoMin()'>⚡ AUTO</button></div>`+S.sl.slice(0,11).map((p,i)=>{const a=pAt(p),mn=S.min[i],ok=i>4||EL[i].includes(p.pos),cd=a.a[4]-ev(p),rr=rar(ev(p)),lk=LK.includes(i),cp=capOf(p),ow=S.ow&&S.ow[p.n],tg=[!ok&&['OUT OF POS','b'],cd>=6&&['CLOSER','g'],cd<=-6&&['COLD CLUTCH','b'],a.a[5]<62&&['BAD D','b'],mn>cp&&['TIRES >'+cp,'b'],ow&&['OVERWORKED','b'],p.v&&['VET','g']].filter(Boolean);
+ return`${i==5?`<div class='msep'>BENCH</div>`:''}<div class='mrw' style='--rc:${R[rr][5]}'><span class='msl'>${['PG','SG','SF','PF','C','6TH','B1','B2','B3','B4','B5'][i]}</span><div class='mnm'><b>${p.n}${owI(p)}</b><small>${p.pos} · ${AN[p.a]}${tg.map(t=>` <i class='mt ${t[1]}'>${t[0]}</i>`).join('')}</small></div><span class='mov'>${ev(p)}</span><div class='msl2'><input type='range' min='0' max='48' value='${mn}' ${lk?'disabled':''} oninput='this.nextElementSibling.textContent=this.value+"m"' onchange='setMin(${i},this.value)'><b>${mn}m</b></div><button class='mlk${lk?' on':''}' onclick='tlk(${i})'>${lk?'🔒':'🔓'}</button></div>`}).join('')}
+return`<div class='mo sqmo' onclick='${pr?'':'S.modal=null;S.pick=null;render()'}'><div class='sqm sq3' onclick='event.stopPropagation()'>${pr?`<div class='sqpre'><b>🔒 LOCK IN YOUR LINEUP</b><small>vs ${TEAMS[pr[0]][pr[1]][0]} ${TEAMS[pr[0]][pr[1]][1]} · set minutes and offense, then play</small></div>`:`<h3 class='sqh'>👥 SQUAD</h3>`}<div class='sqs'>${T2('POWER',pow().toFixed(1),'#facc15','')}${T2('CHEM',(chem()>0?'+':'')+chem(),'#22c55e','')}${T2('SYNERGY',(sg>0?'+':'')+sg,'#38bdf8','')}${T2('MINUTES',tot+'/240',tot==240?'#4ade80':'#f87171',tot==240?'':'needs 240')}${T2('OFFENSE',OFS[S.off||'auto'].ic,'#f97316',OFS[S.off||'auto'].n)}</div><div class='sqtb sqtb4'>${tb2('⏱ MINUTES',tab=='min',0)}${tb2('📋 ROSTER',tab=='ros',1)}${tb2('🎮 OFFENSE',tab=='off',2)}${tb2('🧩 SYNERGY',tab=='syn',3)}</div><div class='sqbd'>${body}</div>${pr?`<div class='sqgo'><button class='btn s' onclick='S.pre=null;S.modal=null;render()'>← BACK</button><button class='spb sqlock' onclick='lockIn()'>🔒 LOCK IN &amp; PLAY</button></div>`:`<div class='sqgo'><small class='mut'>Coach ${S.sl[11].n} · ${S.sl[11].s}</small><button class='btn' onclick='S.modal=null;S.pick=null;render()'>Done</button></div>`}</div></div>`}
+
 const __r0=render;render=function(){const r=__r0.apply(this,arguments);try{pkPost();mxPost()}catch(e){console.error(e)}return r};
 reset();labReset();render();
 </script></body></html>
