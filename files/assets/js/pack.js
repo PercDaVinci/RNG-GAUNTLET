@@ -80,7 +80,7 @@
       '<div class="pkb"><div class="pkmouth"><div class="pkmg"></div></div><div class="pkbody"><div class="pkband">LEGENDS PACK</div><div class="pkvt">RNG <i>|</i> GAUNTLET</div><div class="pkq">?</div></div>' + seal(style) + '</div><div class="pkln"></div></div>' +
       '<div class="pkhint"><i>›››</i><span>' + HINT[style] + '</span></div><div class="pkpb"><s></s></div>' +
       '<div class="pkact"></div>' +
-      '<div class="pkft"><button class="pkfast' + (PK.fast() ? ' on' : '') + '">⚡ FAST · ONLY DIAMOND+</button><button class="pkskip">⏭ SKIP</button></div>';
+      '<div class="pkft"><span></span><button class="pkskip">⏭ SKIP</button></div>';
   }
 
   PK.mount = function (sp) {
@@ -99,7 +99,6 @@
     root.addEventListener('pointercancel', up);
     root.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); st.tgt = Math.min(1, st.tgt + .12); } });
     st.stage.tabIndex = 0;
-    $('.pkfast', root).onclick = function (e) { e.stopPropagation(); PK.setFast(!PK.fast()); this.classList.toggle('on', PK.fast()); };
     $('.pkskip', root).onclick = function (e) { e.stopPropagation(); if (sp.skip) sp.skip(); };
     ctx();
     loop();
