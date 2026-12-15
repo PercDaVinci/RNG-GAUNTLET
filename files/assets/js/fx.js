@@ -177,7 +177,7 @@
   /* ---------- draft slam (rarity specific, all cards at once) ---------- */
   var SLAM = [ // y, rot, scale, dur, ease
     [-60, 0, 1, .35, 'back.out(2)'], [-90, -3, 1, .4, 'back.out(2.4)'], [-130, 0, 1.1, .42, 'power3.in'],
-    [-170, 4, 1.15, .45, 'bounce.out'], [-240, 0, 1.3, .55, 'bounce.out'], [-300, -6, 1.45, .6, 'bounce.out'], [-360, 0, 1.7, .7, 'bounce.out']
+    [-170, 4, 1.15, .45, 'bounce.out'], [-240, 0, 1.3, .55, 'bounce.out'], [-240, 0, 1.3, .55, 'bounce.out'] /* emerald = diamond */, [-300, -6, 1.45, .6, 'bounce.out'], [-360, 0, 1.7, .7, 'bounce.out']
   ];
   function slam() {
     var cards = $$('#bd .c');
@@ -193,7 +193,7 @@
       if (rr >= 3) {
         G.delayedCall(P[3] * .7, function () { ring(c, rr); });
       }
-      if (rr >= 5 && !shake) shake = true;
+      if (rr >= 6 && !shake) shake = true;
     });
     if (shake) G.delayedCall(.5, function () {
       G.fromTo('#app', { x: -7 }, { x: 0, duration: .5, ease: 'elastic.out(2,.15)', clearProps: 'transform' });
@@ -206,7 +206,7 @@
     r.style.cssText = 'left:' + (b.left + b.width / 2 - 30) + 'px;top:' + (b.top + b.height / 2 - 30) + 'px;width:60px;height:60px;--rc:' + (c.style.getPropertyValue('--rc') || '#fff');
     document.body.appendChild(r);
     G.to(r, { scale: 3 + rr * .4, opacity: 0, duration: .55, ease: 'power2.out', onComplete: function () { r.remove(); } });
-    if (rr >= 5) FX.play('sparkle-burst', { x: b.left + b.width / 2, y: b.top + b.height / 2, w: 150 });
+    if (rr >= 6) FX.play('sparkle-burst', { x: b.left + b.width / 2, y: b.top + b.height / 2, w: 150 });
   }
 
   /* ---------- cinematic reveal: pack -> tear -> 3D flip ---------- */
@@ -228,7 +228,7 @@
     card.parentNode.insertBefore(stage, card);
     stage.appendChild(rays); stage.appendChild(flip); flip.appendChild(card); flip.appendChild(bk);
     if (RM || !replay) { return; }
-    var t = rr >= 6 ? 'LEGENDARY' : rr == 5 ? 'GALAXY' : 'DIAMOND';
+    var t = rr >= 7 ? 'LEGENDARY' : rr == 6 ? 'GALAXY' : rr == 5 ? 'EMERALD' : 'DIAMOND';
     var top = document.createElement('div'), bot = document.createElement('div');
     top.className = 'pk3 t'; bot.className = 'pk3 b'; top.textContent = bot.textContent = t;
     stage.appendChild(top); stage.appendChild(bot);
@@ -265,7 +265,7 @@
     }
     var b = stage.getBoundingClientRect();
     FX.play('sparkle-burst', { parent: stage, w: 340 });
-    if (rr >= 6) FX.play('glow-pulse', { parent: stage, w: 520, loop: false });
+    if (rr >= 7) FX.play('glow-pulse', { parent: stage, w: 520, loop: false });
   }
   function tilt(stage, flip) {
     if (!document.body.contains(stage)) return;
