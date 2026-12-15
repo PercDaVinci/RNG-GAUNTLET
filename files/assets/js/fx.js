@@ -295,7 +295,7 @@
   FX.Part = Part;
 
   /* ---------- gacha opening: pack -> energy -> rarity -> silhouette -> card -> flip -> presentation -> collection ---------- */
-  var TIER = { 4: 'DIAMOND', 5: 'EMERALD', 6: 'GALAXY OPAL', 7: 'LEGENDARY' };
+  var TIER = { 4: 'DIAMOND', 5: 'EMERALD', 6: 'GALAXY OPAL', 7: 'DARK MATTER' };
   function reveal() {
     var rv = $('.rv.fxr');
     if (!rv) { revKey = null; return; }

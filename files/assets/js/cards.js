@@ -3,7 +3,7 @@
   'use strict';
   var CV = (window.CV = { version: '1.0' });
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
-  var COL = ['#9ca3af', '#d08a45', '#e5e7eb', '#facc15', '#38bdf8', '#34d399', '#c084fc', '#fbbf24'];
+  var COL = ['#9ca3af', '#d08a45', '#e5e7eb', '#facc15', '#38bdf8', '#34d399', '#c084fc', '#ff2e63'];
   /* crystal facets behind the player (deterministic per name) */
   function crystals(p, rr) {
     if (rr < 3) return '';
@@ -24,7 +24,7 @@
   /* original silhouette portrait: bust with jersey, number, rim light. pos shifts build; archetype shifts pose */
   function art(p, rr, dark) {
     var h = hash(p.n), c = COL[rr], big = p.pos === 'C' || p.pos === 'PF', sh = big ? 1.08 : p.pos === 'PG' || p.pos === 'SG' ? .94 : 1, id = 'a' + h + (dark ? 'd' : '');
-    var num = (h % 44) + 1, jer = dark ? '#000' : (rr >= 7 ? '#8a3a0e' : rr >= 6 ? '#5b21b6' : rr >= 5 ? '#047857' : rr >= 4 ? '#0369a1' : rr >= 3 ? '#854d0e' : rr >= 2 ? '#4b5563' : rr >= 1 ? '#7c4a1d' : '#374151');
+    var num = (h % 44) + 1, jer = dark ? '#000' : (rr >= 7 ? '#5a0a2c' : rr >= 6 ? '#5b21b6' : rr >= 5 ? '#047857' : rr >= 4 ? '#0369a1' : rr >= 3 ? '#854d0e' : rr >= 2 ? '#4b5563' : rr >= 1 ? '#7c4a1d' : '#374151');
     var body = dark ? '#000' : 'url(#b' + id + ')';
     return '<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg"><defs>' +
       '<linearGradient id="b' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3550"/><stop offset=".55" stop-color="#0d1322"/><stop offset="1" stop-color="#05070d"/></linearGradient>' +
