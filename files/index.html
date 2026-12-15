@@ -102,10 +102,12 @@ button{transition:transform .3s cubic-bezier(.34,1.56,.64,1),filter .12s,box-sha
 .r5{background:linear-gradient(#0008,#0005),conic-gradient(from 30deg at 70% 20%,#064e3b,#34d39955,#064e3b,#6ee7b744,#064e3b),#03140f}
 .c.r5{box-shadow:0 0 16px -2px #10b981,inset 0 0 18px #34d39933}.c.r5 b{color:#fff}.c.r5 small,.c.r5 .dsc{color:#d1fae5;text-shadow:0 1px 3px #000,0 0 2px #000}
 .sl5{animation:s4 .8s ease-out both}.rv.k5 h1{color:#6ee7b7;text-shadow:0 0 30px #10b981}
-</style><link rel="stylesheet" href="assets/css/cards.css"></head><body><div id="app"></div>
+</style><link rel="stylesheet" href="assets/css/cards.css">
+<link rel="stylesheet" href="assets/css/court.css"></head><body><div id="app"></div>
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/lottie_light.min.js"></script>
 <script src="assets/js/cards.js"></script>
+<script src="assets/js/court.js"></script>
 <script src="assets/js/fx.js"></script>
 <script>
 // ===== DATA: paste more rows into PLAYER_DB as [name,pos,ovr,archetype] =====
@@ -488,7 +490,9 @@ function rotBars(o,col){return rotRows(rotList(o.p.map(p=>p.n),o.p.map(p=>p.pts)
 function clutchOf(o){const r={};o.shots.forEach(s=>{if(!s.cl)return;const c=r[s.i]||(r[s.i]={p:0,m:0,a:0});c.a++;if(s.m){c.m++;c.p+=s.z<3?3:2}});return r}
 function filtShots(o,me,g){const sel=S[me?'bpm':'bpo'],q=S.bq;return o.shots.map(s=>({...s,me,nm:o.p[s.i].n})).filter(s=>(sel==null||s.i==sel)&&(q==null||(q==4?s.q>=4:s.q==q))&&(!S.bcl||s.cl))}
 function zoneBan(sh){const zs=[0,1,2,3,4].map(z=>{const a=sh.filter(s=>s.z==z);return{n:a.length,m:a.filter(s=>s.m).length}});return`<div class='ban'>${zs.map((z,i)=>`<span class='gd'>${ZN[i]} ${z.m}/${z.n}${z.n?' '+Math.round(z.m/z.n*100)+'%':''}</span>`).join('')}</div>`}
-function fullCourt(g){const C=TC(),sh=[...filtShots(g.box,1,g),...filtShots(g.obox,0,g)],P=(s)=>s.me?{X:(94-s.y)/2,Y:s.x/2}:{X:47+s.y/2,Y:50-s.x/2},
+function fullCourt(g){return window.PC?PC.panel(g):fullCourtOld(g)}
+function liveCourt(){const C=TC();return window.PC?`${PC.defs}<g transform='matrix(0 -2 2 0 0 94)'>${PC.floor({full:false,me:C.me,op:C.op})}</g>`:courtBG()+courtLines()}
+function fullCourtOld(g){const C=TC(),sh=[...filtShots(g.box,1,g),...filtShots(g.obox,0,g)],P=(s)=>s.me?{X:(94-s.y)/2,Y:s.x/2}:{X:47+s.y/2,Y:50-s.x/2},
 half=`<rect x='34' y='52' width='32' height='42' fill='#cdbb90'/><path d='M14 94V68A36 58 0 0 1 86 68V94' fill='none'/><circle cx='50' cy='52' r='9' fill='none'/><circle cx='50' cy='88' r='1.6' fill='none'/><path d='M44 91h12' />`,
 ln=`stroke='#8a7648' stroke-width='1.3' fill='none'`,
 dots=sh.map(s=>{const {X,Y}=P(s),col=s.me?C.me:C.op,hu=s.m&&s.ck=='h',cu=s.m&&s.ck=='c';let h='';if(hu)h+=`<circle cx='${X}' cy='${Y}' r='2.7' fill='#ef444433' stroke='#ef4444' stroke-width='.45'/>`;else if(cu)h+=`<circle cx='${X}' cy='${Y}' r='2.5' fill='none' stroke='#a78bfa' stroke-width='.4'/>`;
@@ -504,8 +508,8 @@ return`<div><h3 style='border-left:4px solid ${col};padding-left:8px'>${me?tn:S.
 const ck=[...g.box.shots,...g.obox.shots].filter(s=>s.cl),ckm=ck.filter(s=>s.m&&s.ck=='h').length;
 return`<div class='mo' onclick='S.modal=null;render()'><div class='wide' onclick='event.stopPropagation()'><div class='bh'><h3>📊 GAME ${k+1} · ${g.win?'WIN':'LOSS'} ${g.a}–${g.b}${g.ot?' (OT)':''}</h3><button class='btn s' onclick='S.bl=!S.bl;render()'>📜 PLAY-BY-PLAY</button><button class='btn' onclick='S.modal=null;render()'>✕ CLOSE</button></div><div class='mut'>${g.qa.map((v,i)=>`Q${i+1} ${v}-${g.qb[i]}`).join(' · ')} · ⏱ ${ck.length} clutch shots${ckm?` · 🔴 ${ckm} go-ahead/buzzer makes`:''} · tap a player to filter his shots</div>${S.bl?`<div class='pbp'>${(g.log||[]).map(x=>`<div>${x}</div>`).join('')}</div>`:''}${fullCourt(g)}<div class='two'>${side(1)}${side(0)}</div></div></div>`}
 function ctLive(c){const A=c.qa.slice(0,c.q).reduce((x,y)=>x+y,0),B=c.qb.slice(0,c.q).reduce((x,y)=>x+y,0),C=TC(),pts={};c.box.shots.forEach(x=>{if(x.m&&Math.floor(x.t/720)<c.q)pts[x.i]=(pts[x.i]||0)+(x.z<3?3:2)});
-return`<div class='lv'><div class='sb'><div class='sbt'><small>${S.tn||'YOU'}</small><b id='sa'>${A}</b></div><div class='sbc'><small id='qtr'>QUARTER ${Math.min(4,c.q+1)}</small><b id='clk'>12:00</b><span id='clutch' class='cltag' style='display:none'>⏱ CLUTCH TIME</span></div><div class='sbt'><small>OPP</small><b id='sb'>${B}</b></div></div><svg viewBox='0 0 100 94' class='ct'>${courtBG()}${courtLines()}<g id='dots'></g></svg><small class='mut'><b style='color:${C.me}'>●</b> your makes · <b style='color:${C.op}'>●</b> their makes · ○ misses · <b style='color:#ef4444'>◎</b> go-ahead/buzzer · <b style='color:#a78bfa'>◎</b> cut the lead</small><div id='rot'>${rotRows(rotList(c.box.p.map(p=>p.n),pts),C.me)}</div></div>`}
-function animQ(s,c,qi){const C=TC(),mk=(x,me,o)=>({t:x.t,m:x.m,z:x.z,x:x.x,y:x.y,me,n:o.p[x.i].n,i:x.i,ck:x.ck,bz:x.bz}),E=[].concat(c.box.shots.map(x=>mk(x,1,c.box)),c.obox.shots.map(x=>mk(x,0,c.obox)),c.box.fts.map(x=>({t:x.t,ft:1,m:1,me:1,n:''})),c.obox.fts.map(x=>({t:x.t,ft:1,m:1,me:0,n:''}))).filter(x=>Math.floor(x.t/720)==qi).sort((a,b)=>a.t-b.t),D=6500/s.spd;
+return`<div class='lv'><div class='sb'><div class='sbt'><small>${S.tn||'YOU'}</small><b id='sa'>${A}</b></div><div class='sbc'><small id='qtr'>QUARTER ${Math.min(4,c.q+1)}</small><b id='clk'>12:00</b><span id='clutch' class='cltag' style='display:none'>⏱ CLUTCH TIME</span></div><div class='sbt'><small>OPP</small><b id='sb'>${B}</b></div></div><svg viewBox='0 0 100 94' class='ct'>${liveCourt()}<g id='dots'></g></svg><small class='mut'><b style='color:${C.me}'>●</b> your makes · <b style='color:${C.op}'>●</b> their makes · ○ misses · <b style='color:#ef4444'>◎</b> go-ahead/buzzer · <b style='color:#a78bfa'>◎</b> cut the lead</small><div id='rot'>${rotRows(rotList(c.box.p.map(p=>p.n),pts),C.me)}</div></div>`}
+function animQ(s,c,qi){const C=TC(),mk=(x,me,o)=>{const w=window.PC?PC.liveXY(x):x;return{t:x.t,m:x.m,z:x.z,x:w.x,y:w.y,me,n:o.p[x.i].n,i:x.i,ck:x.ck,bz:x.bz}},E=[].concat(c.box.shots.map(x=>mk(x,1,c.box)),c.obox.shots.map(x=>mk(x,0,c.obox)),c.box.fts.map(x=>({t:x.t,ft:1,m:1,me:1,n:''})),c.obox.fts.map(x=>({t:x.t,ft:1,m:1,me:0,n:''}))).filter(x=>Math.floor(x.t/720)==qi).sort((a,b)=>a.t-b.t),D=6500/s.spd;
 let k=0,A=c.qa.slice(0,qi).reduce((x,y)=>x+y,0),B=c.qb.slice(0,qi).reduce((x,y)=>x+y,0),vt=0,last=null;const lv=[],base={};c.box.shots.forEach(x=>{if(x.m&&Math.floor(x.t/720)<qi)base[x.i]=(base[x.i]||0)+(x.z<3?3:2)});const pp=Object.assign({},base),names=c.box.p.map(p=>p.n);
 const f=now=>{if(S.ser!==s||s.cur!==c)return;if(last==null)last=now;const clT=qi>=3&&vt/D*720>=420&&Math.abs(A-B)<=5;vt+=(now-last)*(clT?.42:1);last=now;const p=Math.min(1,vt/D),el=p*720;
 while(k<E.length&&E[k].t-qi*720<=el){const e=E[k++];e.at=now;if(e.m){const pt=e.ft?1:e.z<3?3:2;e.me?A+=pt:B+=pt;if(e.me&&!e.ft)pp[e.i]=(pp[e.i]||0)+pt}lv.push(e);if(e.bz){sfx('slam');ckFx('bz')}else if(e.ck=='h'){sfx('slam');ckFx('h')}else if(e.ck=='c')ckFx('c')}
