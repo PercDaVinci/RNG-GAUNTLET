@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const errs=[];
+const p=await b.newPage({viewport:{width:1280,height:900},deviceScaleFactor:1});p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8802/index.html');await p.waitForTimeout(500);await p.evaluate(()=>{MENU=false;render()});
+await p.click('button:has-text("Standard Issue")');await p.waitForTimeout(300);
+await p.evaluate(()=>{const u=new Set();for(let i=0;i<12;i++){const x=i==11?rc(C.filter(c=>!u.has(c.n))):rp(i,u);S.sl[i]={...x};u.add(x.n)}S.lk.fill(true);S.ph='check';render()});
+await p.waitForTimeout(400);const c=await p.$$('.grid .c.cv');await c[1].hover();await p.waitForTimeout(900);await p.screenshot({path:'hov1.png'});
+const bb=await c[1].boundingBox();console.log('card w',bb.width);
+const m=await b.newPage({viewport:{width:430,height:860},deviceScaleFactor:2,hasTouch:true,isMobile:true});m.on('pageerror',e=>errs.push(e.message));
+await m.goto('http://localhost:8802/index.html');await m.waitForTimeout(500);await m.evaluate(()=>{MENU=false;render()});
+await m.tap('button:has-text("Standard Issue")');await m.waitForTimeout(300);
+await m.evaluate(()=>{const u=new Set();for(let i=0;i<12;i++){const x=i==11?rc(C.filter(c=>!u.has(c.n))):rp(i,u);S.sl[i]={...x};u.add(x.n)}S.lk.fill(true);S.ph='check';render()});
+await m.waitForTimeout(300);await m.tap('.grid .c.cv:nth-child(2) .cv-ib');await m.waitForTimeout(600);await m.screenshot({path:'hov2.png'});
+console.log(await m.evaluate(()=>[S.ph,!!document.querySelector('.cvpk')]),errs);await b.close()})();

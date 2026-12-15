@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:430,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()=='error')errs.push(m.text())});
+await p.goto('http://localhost:8802/index.html');await p.waitForTimeout(600);await p.evaluate(()=>{MENU=false;render()});
+await p.click('button:has-text("Standard Issue")');await p.waitForTimeout(300);
+await p.evaluate(()=>{const u=new Set();for(let i=0;i<12;i++){const x=i==11?rc(C.filter(c=>!u.has(c.n))):rp(i,u);S.sl[i]={...x};u.add(x.n)}S.lk.fill(true);S.min=[32,32,32,32,32,22,15,14,12,9,8];S.tn='Spoils Squad';S.ph='map';S.pop=false;S.sl.forEach((x,i)=>{if(i<11)x.b=40});S.stage=2;render()});
+await p.evaluate(()=>{S.sel=[2,0];render()});await p.click('button:has-text("PLAY THE")');await p.waitForTimeout(500);await p.click('button:has-text("LOCK IN")');await p.waitForTimeout(1200);
+const sk=await p.$('button:has-text("SERIES")');p.once('dialog',d=>d.accept());await sk.click();
+await p.waitForFunction(()=>S.ph==='won',null,{timeout:40000});await p.waitForTimeout(500);
+await p.evaluate(()=>{const o=S.res;const x=oppRoster(S.ser.t)[1];o.hit={t:spTile({k:'p',p:x}),x:{k:'p',p:x}};o.pendP={n:x.n,pos:x.pos,ovr:x.ovr,a:x.a,b:0};o.reel={tiles:[spTile({k:'p',p:x})],idx:0,res:{k:'p',p:x},jit:0,dur:10,t0:0};render()});
+await p.waitForTimeout(500);await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight-1400));await p.screenshot({path:'sp5.png'});
+await p.click('.rpc >> nth=2');await p.waitForTimeout(300);console.log(await p.evaluate(()=>S.res.log));
+console.log(errs);await b.close()})();

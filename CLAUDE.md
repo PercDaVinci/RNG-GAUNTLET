@@ -1,0 +1,113 @@
+# RNG Gauntlet & Prospect Lab: guide for Claude Code
+
+A browser NBA roguelike in **vanilla HTML/CSS/JS** (no framework, no build step).
+You spin a 12-slot roster board and lock one player per spin, then pick a GM persona.
+Next you fight an 8-stage gauntlet of historic teams in 7-game series. Each game is a
+possession-by-possession sim. Shops, spoils, perks, an Endless mode, a Prospect Lab
+(create-a-player) and a card Collection sit around that core loop.
+
+## Run it
+
+```bash
+cd files && python3 -m http.server 8802     # then open http://localhost:8802/index.html
+```
+There is nothing to build. Edit a file and refresh the browser.
+
+## Layout
+
+```
+files/index.html            main game: one big <style> + one big <script> (~1,100 lines, dense one-liners)
+files/rng-gauntlet.html     MIRROR of index.html. Keep in sync: `cp index.html rng-gauntlet.html`
+files/assets/css/
+  cards.css    card system v3 (hex OVR badge, team crest, rarity materials r0-r7, hover stats panel, collection, draft grid)
+  court.css    court/shot-chart base
+  shotfx.css   live shot FX HUD, scoreboard, win-probability overlay
+  pack.css     pack-opening overlay
+  hexui.css    LAST stylesheet: cyberpunk "hex UI" layer (chamfered neon panels, top nav, versus banner, shop, live layout)
+files/assets/js/
+  cards.js     window.CV: CV.card() renderer, procedural cartoon art, team colours (TEAMC/PT_TXT), collection (localStorage)
+  court.js / shotfx.js   live court + shot FX + win probability
+  fx.js        GSAP/Lottie effects, hover tilt, slam animations
+  pack.js      window.PK: manual pack opening (tear / zip / peel), Diamond+ pulls only
+files/assets/vendor/        gsap.min.js, lottie_light.min.js (local copies)
+tools/tests/                Playwright smoke tests (see Testing)
+```
+Stylesheet order is index `<style>`, then Google Font, cards, court, shotfx, pack, **hexui**.
+`hexui.css` wins most conflicts on purpose.
+
+## How the main script works (read this before editing index.html)
+
+- **Global state** is `S` (`reset()` builds it). The phase is `S.ph`: `front | name | check | draft | map | shop | series | won | lost | over | champ`.
+  The top tabs use `S.tab` (`draft | lab | col | hist`). The start menu uses the global `MENU` flag.
+- **`render()`** rewrites `#app.innerHTML` from template strings on every state change. Handlers are inline `onclick="..."` strings.
+- **Override convention:** the file is layered. A later `function foo(){}` declaration silently replaces an
+  earlier one, and many old versions are still in the file (`squadOld`, `boxOld`, `__won`, ...).
+  **New code and overrides go near the bottom of the last `<script>`, before the final line
+  `reset();labReset();render();`.** To find the live version of a function, search for the LAST occurrence (`rfind`).
+- `render` is wrapped at the tail: `const __r0=render;render=function(){... pkPost(); mxPost() ...}`
+  (pack overlay mounting + sticky ✕ close buttons on every `.mo` modal).
+- Several helpers are `const` arrow functions (e.g. `mkTeam`, `lastN`, `abbr`). You **can't** reassign them,
+  and they are **not** on `window`, so code in `assets/js/*.js` can't see them unless you expose them explicitly.
+
+### Key systems and where they live (search these names)
+| Area | Functions / data |
+|---|---|
+| Draft | `spin`, `stop` (pack glue override), `pick`, `card(i)`, `board()`, `checkH`/`dropP` (keep or drop one) |
+| Sim | `simGameG` (generator, possession loop), `simGame`, `mkTeam`, `SCH` (defensive schemes), `OFS`/`OFO` (offenses), `SIMK` constants |
+| Tendencies | `TEND`, `TDC` (named-player overrides), `TDA` (archetype pools), `tendOf`, `tdInit`, `tdM` (FG% modifier hook), `tdRec` (streak tracking). Hooked into `simGameG` at `pc=cl(pc+tdM(...)` and `made=tdRec(...)` |
+| Synergy | `syn(items,full)`, `syn.ALL`, `SYD` descriptions, `chem()`, `pow()` |
+| Map | `webH()` (nodes, routes, shops, trophy shelf), `globeSVG()` + `gpj()` (orthographic Earth backdrop, cached), `medal()`, `caravan()` (iridescent shop badge), `tcol()`/`TCOL` (team colours) |
+| Team header | `teamBar()`, `hudP()` |
+| Series screen | `vsBan()` versus banner, `ctlH()` speed controls, `live()` + `ctLive()` (court/stats, tabbed on phones via `S.lvT`) |
+| Squad popup | `squadM()` with tabs `S.sq` = `min | ros | off | syn`; `lockIn()` before a series |
+| Shop | `shopH()` (tabs `S.shT` = `mk | up`), `mkGen`, `mkBuy`, `SH` items |
+| Spoils / perks | `wonH()`, `slotUI`, `PERKS`, `perk(k)` |
+| Scouting | `scoutC()` (docked sheet), `hovSel()` |
+| Cards | `CV.card({p,rr,ovr,slot,icon,archetype,desc,cls,onclick,locked,chips})`. `ovr:null` shows `??` (unrevealed draft card) |
+
+Rarity index `rr = rar(ovr)`: 0 Iron, 1 Bronze, 2 Silver, 3 Gold, 4 Diamond, 5 Emerald, 6 Galaxy Opal, 7 Dark Matter.
+
+## Pitfalls that already caused bugs
+
+- **CSS class name collisions.** `.ctw` and `.ct` belong to the live court. Naming a map class `ctw` made the
+  shot chart flash grey, and a wrapper class `ct` forced it to a fixed 560px height. Grep a class name before reusing it.
+- Inserting text with Python `str.replace` on a comment marker hit an identical marker in the `<style>` block first.
+  Use unique anchors and check `count()==1`.
+- After editing the script, syntax-check it: extract the last `<script>` block and run `node --check` on it.
+- Don't use `sed` with a `|` delimiter on patterns that contain `||`.
+
+## Testing
+
+Tests are Playwright scripts that assume the server on port 8802 and a global Playwright install:
+```bash
+(cd files && python3 -m http.server 8802 &)
+cd tools/tests && NODE_PATH=$(npm root -g) node sp5.js
+```
+Most tests start with `MENU=false;render()` and click "Standard Issue". Useful ones:
+`sp5` (a full series sims), `dk` (draft keep/drop), `pk2` (12-pick draft with packs), `sq` + `sq3` (squad tabs fit),
+`sh` (shop market), `mp*` (map + scouting), `flash` (no grey court flash), `mx` (sticky modal ✕), `ig` (shop + live
+screen heights/screenshots), `drf`/`col` (draft + collection fit one screen), `art2` (card contact sheet), `glb2` (globe map).
+A healthy run prints an empty error array `[]`. Fonts.googleapis may fail offline; that's harmless.
+
+## Design rules (from the owner)
+
+- Vanilla JS + GSAP + Lottie + Canvas/SVG only. No React or build tooling. Respect `prefers-reduced-motion`.
+- **No real photos or realistic likenesses of real players.** Cards use original procedural cartoon art.
+  `window.PHOTO['Name']=url` is a hook for licensed art only.
+- Take inspiration from references (NBA 2K MyTEAM, Pokémon full-art cards, Showdown globe, cyberpunk hex UI kits),
+  but **never copy their logos, branding or assets.**
+- **Screens should fit without scrolling. Switch tabs instead** (squad, shop, live game, collection, draft all do this now).
+  Long lists inside one panel may scroll.
+- Gacha feel: glowy buttons, packs for Diamond+ pulls only, big slams for rare moments.
+- Condensed display font: `var(--fd)` (Barlow Condensed via Google Fonts, falling back to Arial Narrow).
+
+## Git
+
+Active branch: `sim-accuracy` (everything is pushed). `main` holds an OLDER copy at the repo root plus `files/`.
+Don't push to `main` unless the owner asks. Commit as `-c user.name="Claude" -c user.email="noreply@anthropic.com"`.
+
+## Ideas / open follow-ups
+- Restyle the remaining old screens with the hex UI: start menu, Prospect Lab, spoils/won, eliminated, run history, box-score modal.
+- Calibrate sim win rates against the displayed win %, and check how tendencies shift average scoring.
+- The draft board's desktop width formula and the globe's `GLB` view parameters can be tuned by eye.
+- Consider splitting `index.html` into modules (state, sim, ui) now that the codebase is large.

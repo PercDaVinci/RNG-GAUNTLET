@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const errs=[];
+const p=await b.newPage({viewport:{width:430,height:900},deviceScaleFactor:2});p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()=='error')errs.push(m.text())});
+await p.goto('http://localhost:8802/index.html');await p.waitForTimeout(600);await p.evaluate(()=>{MENU=false;render()});
+await p.click('button:has-text("Standard Issue")');await p.waitForTimeout(300);
+await p.evaluate(()=>{const u=new Set();for(let i=0;i<12;i++){const x=i==11?rc(C.filter(c=>!u.has(c.n))):rp(i,u);S.sl[i]={...x};u.add(x.n)}S.lk.fill(true);S.min=[32,32,32,32,32,22,15,14,12,9,8];S.tn='Map Test';S.ph='shop';S.stage=2;S.cash=40;S.path=['0,0','1,0'];S.sel=null;S.fresh=0;render()});await p.evaluate(()=>{S.fresh=Date.now()});
+await p.waitForTimeout(300);
+await p.evaluate(()=>{S.ph='map';S.stage=2;render()});await p.evaluate(()=>{S.fresh=Date.now();render()});await p.waitForTimeout(1600);
+const m=await p.$('.mapwrap');await m.screenshot({path:'shp1.png'});
+const g=await p.$('.shp');const bb=await g.boundingBox();console.log(bb);
+await p.screenshot({path:'shp2.png',clip:{x:bb.x-30,y:bb.y-30,width:bb.width+60,height:bb.height+60}});
+console.log(errs);await b.close()})();

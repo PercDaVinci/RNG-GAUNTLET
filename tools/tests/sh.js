@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:430,height:1000},deviceScaleFactor:2});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()=='error')errs.push(m.text())});
+await p.goto('http://localhost:8802/index.html');await p.waitForTimeout(600);await p.evaluate(()=>{MENU=false;render()});
+await p.click('button:has-text("Standard Issue")');await p.waitForTimeout(300);
+await p.evaluate(()=>{const u=new Set();for(let i=0;i<12;i++){const x=i==11?rc(C.filter(c=>!u.has(c.n))):rp(i,u);S.sl[i]={...x};u.add(x.n)}S.lk.fill(true);S.min=[32,32,32,32,32,22,15,14,12,9,8];S.tn='Shop Test';S.ph='shop';S.stage=2;S.cash=300;render()});
+await p.waitForTimeout(500);await p.screenshot({path:'sh1.png'});
+await p.click('.mkb >> nth=0');await p.waitForTimeout(300);await p.evaluate(()=>document.querySelector('.rpk').scrollIntoView());await p.screenshot({path:'sh2.png'});
+await p.click('.rpc >> nth=10');await p.waitForTimeout(500);console.log(await p.evaluate(()=>[S.cash,S.mk.items[0].sold,S.msg]));
+await p.evaluate(()=>window.scrollTo(0,700));await p.screenshot({path:'sh3.png'});
+console.log(errs);await b.close()})();
