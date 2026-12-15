@@ -2,8 +2,9 @@
 
 > Source of this copy: the claude.ai artifact "2K RNG Gauntlet & Prospect Lab"
 > (slug 97e29344-3d84-4f36-bfb9-8613de346870, version 1797329956-5391), pulled 2026-12-15.
-> This machine currently has no git, node or python installed; the Testing and Git sections below
-> describe the original setup and need those tools.
+> Windows machine with Git 2.56, Python 3.13 and Node 26 (installed 2026-12-15 via winget). Use `python`, not `python3`.
+> Local git repo starts from the artifact import commit; it is not yet connected to a GitHub remote.
+> Quick syntax check after editing: `node tools/check.js` (parses every inline script + assets/js, warns if the mirror is out of sync).
 
 A browser NBA roguelike in **vanilla HTML/CSS/JS** (no framework, no build step).
 You spin a 12-slot roster board and lock one player per spin, then pick a GM persona.

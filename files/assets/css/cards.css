@@ -186,7 +186,7 @@
 
 /* ===== draft board fits one screen ===== */
 .grid:has(> .c.cv){grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-inline:auto}
-@media(min-width:900px){.grid:has(> .c.cv){grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:max(760px,min(100%,calc((100dvh - 250px) / 2 / 1.4 * 6 + 40px)))}}
+@media(min-width:900px){.grid:has(> .c.cv){grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:max(760px,min(100%,calc((100dvh - 215px) / 2 / 1.4 * 6 + 40px)))}}
 .grid:has(> .c.cv) > .c:not(.cv){min-height:0;aspect-ratio:5/7;justify-content:center;text-align:center;border-radius:11px;background:radial-gradient(circle at 50% 30%,#1e293b,#0b1220);font-family:var(--fd)}
 .grid:has(> .c.cv) > .c:not(.cv) b{font:900 17px/1.05 var(--fd);text-transform:uppercase;letter-spacing:.04em}.grid:has(> .c.cv) > .c:not(.cv) small{font:700 11px/1.3 var(--fd);letter-spacing:.08em;color:#94a3b8;text-transform:uppercase}
 @container (max-width:110px){.cv-plate .ar,.cv-plate .chips{display:none}.cv-plate{padding-bottom:4cqw}.cv-ib{display:none}}
