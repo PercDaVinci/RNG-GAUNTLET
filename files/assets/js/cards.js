@@ -162,17 +162,40 @@
   }
   CV.art = art;
   /* o: {p, rr, ovr (number or null), slot, archetype, desc, cls, extra, onclick, id} */
+  var TIERN = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'DIAMOND', 'EMERALD', 'GALAXY OPAL', 'DARK MATTER'];
+  CV.TEAMC = TEAMC; CV.pteam = pteam; CV.TIERN = TIERN;
+  /* o: {p, rr, ovr (number or null), slot, archetype, desc, cls, onclick, locked, chips, icon} */
   CV.card = function (o) {
     var p = o.p, rr = o.rr, h = hash(p.n), nm = p.n.replace(/\s*\(.*\)$/, '').trim(), parts = nm.split(' '), fn = parts.length > 1 ? parts[0] : '', ln = parts.length > 1 ? parts.slice(1).join(' ') : parts[0];
-    var photo = window.PHOTO && PHOTO[p.n];
-    return '<div class="c cv r' + rr + ' ' + (o.cls || '') + '" style="--rc:' + COL[rr] + '"' + (o.onclick ? ' onclick="' + o.onclick + '"' : '') + '>' +
-      '<i class="cv-bg"></i>' + crystals(p, rr) + sparks(rr, h) +
-      '<div class="cv-art">' + (photo ? '<img src="' + photo + '" alt="" style="width:100%;height:100%;object-fit:cover">' : art(p, rr, false)) + '</div><i class="cv-holo"></i>' +
-      '<div class="cv-ovr' + (o.ovr == null ? ' q' : '') + '">' + (o.ovr == null ? '??' : o.ovr) + '</div>' +
-      '<div class="cv-meta"><b>' + p.pos + '</b><i>' + (o.icon || '') + '</i></div>' +
+    var era = (p.n.match(/\((\d{4})\)/) || [])[1] || '';
+    var photo = window.PHOTO && PHOTO[p.n], PT = (p.pos && p.pos !== '?') ? pteam(p, h) : null, TC = PT ? TEAMC[PT[0]] : null;
+    var lnL = ln.length, lnFs = lnL > 13 ? 9.2 : lnL > 10 ? 10.6 : lnL > 8 ? 12 : 13.4;
+    return '<div class="c cv r' + rr + ' ' + (o.cls || '') + '" style="--rc:' + COL[rr] + (TC ? ';--t1:' + TC[0] + ';--t2:' + TC[1] : '') + '"' + (o.onclick ? ' onclick="' + o.onclick + '"' : '') + '>' +
+      '<i class="cv-bg"></i>' + crystals(p, rr) + sparks(rr, h) + '<i class="cv-wm">' + (p.pos || '') + '</i>' +
+      '<div class="cv-art">' + (photo ? '<img src="' + photo + '" alt="" style="width:100%;height:100%;object-fit:cover">' : art(p, rr, false)) + '</div>' +
+      '<i class="cv-holo"></i><i class="cv-glint"></i><i class="cv-frame"></i>' + (rr >= 7 ? '<i class="cv-rift"></i>' : '') +
+      '<div class="cv-hex"><div class="cv-ovr' + (o.ovr == null ? ' q' : '') + '">' + (o.ovr == null ? '??' : o.ovr) + '</div><span>OVR</span></div>' +
+      '<div class="cv-meta"><b>' + p.pos + '</b>' + (o.icon ? '<i>' + o.icon + '</i>' : '') + '</div>' +
+      (PT ? '<span class="cv-crest"><b>' + PT[0] + '</b><em>' + PT[1] + '</em></span>' : '') +
       (o.locked ? '<span class="cv-lock">🔒</span>' : '') +
-      '<div class="cv-plate">' + (o.slot ? '<span class="sl">' + o.slot + '</span>' : '') + (fn ? '<span class="fn">' + fn + '</span>' : '') + '<b class="ln"' + (ln.length > 10 ? ' style="font-size:' + Math.max(9, Math.round(15 - (ln.length - 10) * 1.1)) + 'px"' : '') + '>' + ln + '</b><span class="ar">' + (o.archetype || '') + '</span>' + (o.desc ? '<small class="dsc">' + o.desc + '</small>' : '') + (o.chips ? '<div class="chips">' + o.chips + '</div>' : '') + '</div></div>';
+      '<div class="cv-plate">' + (o.slot ? '<span class="sl">' + o.slot + '</span>' : '') +
+      '<span class="fn">' + (fn || '&nbsp;') + (era ? ' <u>' + era + '</u>' : '') + '</span><b class="ln" style="--lf:' + lnFs + '">' + ln + '</b>' +
+      (o.archetype ? '<span class="ar">' + o.archetype + '</span>' : '') + (o.desc ? '<span class="dsc">' + o.desc + '</span>' : '') +
+      (o.chips ? '<div class="chips">' + o.chips + '</div>' : '') + '<span class="tier">' + TIERN[rr] + '</span></div></div>';
   };
+  /* pointer-driven foil + art parallax on any card (fine pointers only) */
+  (function () {
+    var last = null;
+    function mv(e) {
+      var c = e.target.closest && e.target.closest('.c.cv'); if (!c || c.classList.contains('cvbig')) { if (last && last !== c) { last.style.removeProperty('--px'); last.style.removeProperty('--py'); last.classList.remove('cvh'); last = null; } return; }
+      var b = c.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+      c.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+      c.style.setProperty('--px', (x - .5).toFixed(3)); c.style.setProperty('--py', (y - .5).toFixed(3)); c.classList.add('cvh');
+      if (last && last !== c) { last.classList.remove('cvh'); last.style.removeProperty('--px'); last.style.removeProperty('--py'); }
+      last = c;
+    }
+    if (window.matchMedia && matchMedia('(pointer:fine)').matches) document.addEventListener('pointermove', mv, { passive: true });
+  })();
 
   /* ================= COLLECTION (persisted per browser; try/catch everywhere) ================= */
   var KEY = 'rng-collection-v1', mem = null;
@@ -205,7 +228,7 @@
     var chip = function (v, l) { return '<button class="btn s' + (CV.f.r === v ? ' on' : '') + '" onclick="CV.set(\'r\',' + v + ')">' + l + '</button>'; };
     var srt = function (v, l) { return '<button class="btn s' + (CV.f.s === v ? ' on' : '') + '" onclick="CV.set(\'s\',\'' + v + '\')">' + l + '</button>'; };
     var cells = items.map(function (x) {
-      if (!x.e) return '<div class="c cv cvlock r' + x.rr + '" style="--rc:' + COL[x.rr] + '" onclick="CV.open(' + x.i + ')"><i class="cv-bg"></i><div class="cv-art">' + art(x.p, x.rr, true) + '</div><div class="cv-ovr q">?</div><div class="cv-meta"><b>' + x.p.pos + '</b><i>' + R[x.rr][1] + '</i></div><div class="cv-plate"><b class="ln">UNDISCOVERED</b><span class="ar">' + RN(x.rr) + '</span></div></div>';
+      if (!x.e) return '<div class="c cv cvlock r' + x.rr + '" style="--rc:' + COL[x.rr] + '" onclick="CV.open(' + x.i + ')"><i class="cv-bg"></i><div class="cv-art">' + art(x.p, x.rr, true) + '</div><div class="cv-hex"><div class="cv-ovr q">?</div><span>OVR</span></div><div class="cv-meta"><b>' + x.p.pos + '</b><i>' + R[x.rr][1] + '</i></div><div class="cv-plate"><b class="ln">UNDISCOVERED</b><span class="ar">' + RN(x.rr) + '</span></div></div>';
       var t = T[x.p.a], h = CV.card({ p: x.p, rr: x.rr, ovr: x.p.ovr, icon: R[x.rr][1], archetype: AN[x.p.a], cls: 'cvg', onclick: 'CV.open(' + x.i + ')' });
       return x.e.nw ? h.replace('<div class="cv-plate">', '<span class="cv-new">NEW</span><div class="cv-plate">') : h;
     }).join('');
@@ -220,7 +243,7 @@
     CV.markSeen(p.n);
     var bars = LB.map(function (l, k) { var v = a.a[k]; return '<div class="rr" style="--rc:' + COL[rr] + '"><span class="n">' + l + '</span><span class="bar"><b style="width:' + Math.min(100, Math.max(6, (v - 40) / 90 * 100)) + '%"></b></span><em>' + (e ? v : '?') + '</em></div>'; }).join('');
     var big = e ? CV.card({ p: p, rr: rr, ovr: p.ovr, icon: R[rr][1], archetype: AN[p.a], desc: (window.dsc ? dsc(p) : ''), cls: 'cvbig' }) :
-      '<div class="c cv cvbig cvlock r' + rr + '" style="--rc:' + COL[rr] + '"><i class="cv-bg"></i><div class="cv-art">' + art(p, rr, true) + '</div><div class="cv-ovr q">?</div><div class="cv-plate"><b class="ln">UNDISCOVERED</b><span class="ar">' + RN(rr) + '</span></div></div>';
+      '<div class="c cv cvbig cvlock r' + rr + '" style="--rc:' + COL[rr] + '"><i class="cv-bg"></i><div class="cv-art">' + art(p, rr, true) + '</div><div class="cv-hex"><div class="cv-ovr q">?</div><span>OVR</span></div><div class="cv-plate"><b class="ln">UNDISCOVERED</b><span class="ar">' + RN(rr) + '</span></div></div>';
     return '<div class="mo" onclick="CV.close()"><div class="cvd" onclick="event.stopPropagation()"><div class="cvstage">' + big + '</div><div class="cvinfo"><h3>' + (e ? p.n : 'Unknown ' + RN(rr) + ' player') + '</h3>' +
       '<div class="qf"><span class="pill">' + R[rr][1] + ' ' + RN(rr) + '</span><span class="pill">' + p.pos + '</span>' + (e ? '<span class="pill">' + AN[p.a] + '</span><span class="pill">' + ft(a.f) + '</span>' : '') + '</div>' +
       (e ? '<p class="mut">Pulled <b>' + e.c + '×</b> · first obtained ' + new Date(e.t).toLocaleDateString() + '</p>' : '<p class="mut">Pull or lock this player in the draft to add him to your collection.</p>') +
